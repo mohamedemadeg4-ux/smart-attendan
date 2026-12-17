@@ -105,6 +105,7 @@ input.inp:focus,select.inp:focus{border-color:var(--blue);background:#fff}
     </div>
     <div style="display:flex;gap:8px;flex-wrap:wrap">
       <button type="button" class="btn btn-gold btn-sm" id="refreshCloudOrdersBtn">🔄 تحديث من السحابة</button>
+      <button type="button" class="btn btn-soft btn-sm" id="changePassBtn">🔑 تغيير كلمة المرور</button>
       <button type="button" class="btn btn-soft btn-sm" id="lockAdminBtn">🔒 قفل</button>
     </div>
   </header>
@@ -242,6 +243,14 @@ $("createCollegeDirectBtn").addEventListener("click", async () => {
 });
 $("refreshCloudOrdersBtn").addEventListener("click", load);
 $("lockAdminBtn").addEventListener("click", signOut);
+$("changePassBtn").addEventListener("click", async () => {
+  const p1 = prompt("اكتب كلمة المرور الجديدة (8 حروف أو أكتر):");
+  if(p1 === null) return;
+  if(p1.length < 8) return alert("كلمة المرور لازم تكون 8 حروف على الأقل.");
+  if(prompt("اكتبها تاني للتأكيد:") !== p1) return alert("الكلمتين مش زي بعض.");
+  const {error} = await db.auth.updateUser({password:p1});
+  alert(error ? errText(error) : "تم تغيير كلمة المرور.");
+});
 authGate("🛡️ دخول مالك المنصة", async user => {
   const a = await q(db.from("platform_admins").select("user_id").eq("user_id",user.id));
   if(!a.length) throw new Error("الحساب ده مش حساب المالك.");
