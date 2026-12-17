@@ -1,0 +1,1190 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#0b1530">
+<title>لوحة المدير | الحضور الذكي</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<style>
+:root{
+  --ink:#0b1530; --navy:#101d36; --navy2:#1e2f4f;
+  --blue:#2563eb; --blue2:#3b82f6; --blueSoft:#eff6ff;
+  --rose:#be185d; --rose2:#ec4899; --roseSoft:#fdf2f8;
+  --gold:#d6ad55; --gold2:#f4d58d;
+  --bg:#f1f5fb; --card:#fff; --text:#1e293b; --muted:#64748b; --border:#e5eaf2;
+  --green:#059669; --greenSoft:#ecfdf5; --red:#dc2626; --redSoft:#fef2f2;
+  --accent:var(--blue); --accentSoft:var(--blueSoft);
+  --radius:22px; --shadow:0 10px 30px rgba(15,23,42,.07); --shadow2:0 20px 50px rgba(15,23,42,.12);
+}
+body.girls{ --accent:var(--rose); --accentSoft:var(--roseSoft); }
+
+*{box-sizing:border-box;margin:0;padding:0;font-family:'Cairo',sans-serif;-webkit-tap-highlight-color:transparent}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--text);min-height:100vh;padding-bottom:90px;
+  background-image:radial-gradient(900px 400px at 100% -10%,rgba(37,99,235,.10),transparent),
+                   radial-gradient(700px 400px at 0% 0%,rgba(214,173,85,.12),transparent);
+  background-attachment:fixed}
+body.girls{background-image:radial-gradient(900px 400px at 100% -10%,rgba(190,24,93,.10),transparent),
+                   radial-gradient(700px 400px at 0% 0%,rgba(214,173,85,.12),transparent)}
+button,input,select{font:inherit}
+button{touch-action:manipulation;cursor:pointer}
+[hidden]{display:none!important}
+.wrap{max-width:1040px;margin:0 auto;padding:16px 14px;animation:rise .35s ease}
+@keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+
+/* ---------- LOGIN ---------- */
+.login-screen{min-height:100vh;display:grid;place-items:center;padding:20px;
+  background:linear-gradient(135deg,var(--ink),var(--navy2));position:relative;overflow:hidden}
+.login-screen::before,.login-screen::after{content:"";position:absolute;border-radius:50%;filter:blur(70px);opacity:.5}
+.login-screen::before{width:340px;height:340px;background:#2563eb;top:-80px;right:-80px}
+.login-screen::after{width:300px;height:300px;background:#d6ad55;bottom:-80px;left:-60px;opacity:.35}
+.login-card{position:relative;z-index:1;width:100%;max-width:400px;background:rgba(255,255,255,.96);
+  border-radius:28px;padding:34px 26px;box-shadow:0 30px 80px rgba(0,0,0,.4);text-align:center}
+.logo{width:72px;height:72px;margin:0 auto 14px;border-radius:22px;display:grid;place-items:center;font-size:34px;
+  background:linear-gradient(135deg,var(--navy),var(--navy2));box-shadow:0 12px 26px rgba(16,29,54,.35)}
+.login-card h1{font-size:22px;font-weight:900;color:var(--navy);margin-bottom:4px}
+.login-card p{font-size:12.5px;color:var(--muted);margin-bottom:22px;line-height:1.8}
+.pass-field{position:relative}
+.pass-field input{width:100%;padding:14px 16px 14px 48px;border:1.5px solid var(--border);border-radius:14px;
+  background:#f8fafc;font-size:14px;font-weight:700;outline:none;transition:.2s;text-align:center}
+.pass-field input:focus{border-color:var(--blue);background:#fff;box-shadow:0 0 0 4px rgba(37,99,235,.12)}
+.eye{position:absolute;left:8px;top:50%;transform:translateY(-50%);border:0;background:transparent;font-size:18px;padding:8px}
+.err-text{display:none;color:var(--red);font-size:12px;font-weight:800;margin-top:10px}
+.login-card .btn{width:100%;margin-top:14px;padding:14px}
+
+/* ---------- BUTTONS ---------- */
+.btn{border:0;padding:10px 16px;border-radius:13px;font-size:13px;font-weight:900;display:inline-flex;
+  align-items:center;justify-content:center;gap:6px;transition:.18s;text-decoration:none}
+.btn:hover{transform:translateY(-1px)}
+.btn:active{transform:scale(.97)}
+.btn-sm{padding:8px 12px;font-size:12px;border-radius:11px}
+.blue{background:linear-gradient(135deg,var(--blue),var(--blue2));color:#fff;box-shadow:0 8px 18px rgba(37,99,235,.28)}
+.green{background:var(--green);color:#fff}
+.red{background:var(--redSoft);color:var(--red);border:1px solid #fecaca}
+.red:hover{background:var(--red);color:#fff}
+.gold{background:linear-gradient(135deg,var(--gold),var(--gold2));color:#172033;box-shadow:0 8px 18px rgba(214,173,85,.3)}
+.gray{background:rgba(255,255,255,.14);color:#fff;border:1px solid rgba(255,255,255,.22);backdrop-filter:blur(6px)}
+.soft-btn{background:#eef2f7;color:var(--navy)}
+.accent-btn{background:linear-gradient(135deg,var(--accent),var(--accent));color:#fff;box-shadow:0 8px 18px rgba(0,0,0,.15)}
+
+/* ---------- HERO ---------- */
+.hero{position:relative;overflow:hidden;color:#fff;border-radius:28px;padding:24px 22px;margin-bottom:16px;
+  background:linear-gradient(135deg,var(--ink),var(--navy2) 70%);box-shadow:var(--shadow2)}
+.hero::after{content:"";position:absolute;left:-60px;top:-60px;width:220px;height:220px;border-radius:50%;
+  background:radial-gradient(circle,rgba(214,173,85,.45),transparent 70%)}
+.hero-row{position:relative;z-index:1;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.hero .tag{font-size:11px;font-weight:900;letter-spacing:2px;color:var(--gold2);margin-bottom:4px}
+.hero h1{font-size:25px;font-weight:900}
+.hero p{font-size:12.5px;color:#cbd5e1;margin-top:4px}
+.hero-actions{display:flex;gap:8px;flex-wrap:wrap}
+.ctx-badge{position:relative;z-index:1;display:inline-flex;align-items:center;gap:8px;margin-top:16px;
+  background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.2);padding:8px 14px;border-radius:999px;
+  font-size:12.5px;font-weight:800;backdrop-filter:blur(8px)}
+.dot{width:9px;height:9px;border-radius:50%;background:#34d399;box-shadow:0 0 0 4px rgba(52,211,153,.25)}
+body.girls .dot{background:#f472b6;box-shadow:0 0 0 4px rgba(244,114,182,.25)}
+
+/* ---------- CONTEXT PICKER ---------- */
+.picker{position:sticky;top:0;z-index:20;background:rgba(241,245,251,.85);backdrop-filter:blur(14px);
+  margin:0 -14px 16px;padding:10px 14px;border-bottom:1px solid var(--border)}
+.picker-inner{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.year-row{display:flex;gap:6px;overflow-x:auto;flex:1;min-width:0;padding:2px;scrollbar-width:none}
+.year-row::-webkit-scrollbar{display:none}
+.year-btn{flex:0 0 auto;border:1.5px solid var(--border);background:#fff;color:var(--navy);padding:9px 15px;
+  border-radius:13px;font-size:12.5px;font-weight:800;transition:.18s;white-space:nowrap}
+.year-btn:hover{border-color:var(--accent)}
+.year-btn.active{background:var(--navy);color:#fff;border-color:var(--navy);box-shadow:0 8px 18px rgba(16,29,54,.25)}
+.track-switch{display:flex;background:#e6ecf5;padding:4px;border-radius:15px;gap:4px}
+.track-btn{border:0;background:transparent;padding:8px 16px;border-radius:12px;font-size:12.5px;font-weight:900;
+  color:var(--muted);transition:.2s;white-space:nowrap}
+.track-btn.students.active{background:#fff;color:#1d4ed8;box-shadow:0 4px 12px rgba(37,99,235,.2)}
+.track-btn.girls.active{background:#fff;color:var(--rose);box-shadow:0 4px 12px rgba(190,24,93,.2)}
+
+/* ---------- STATS ---------- */
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px}
+.stat{background:var(--card);border:1px solid var(--border);border-radius:20px;padding:15px;box-shadow:var(--shadow);
+  display:flex;align-items:center;gap:12px;transition:.2s}
+.stat:hover{transform:translateY(-3px)}
+.stat-ic{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;font-size:20px;background:var(--accentSoft);flex:0 0 auto}
+.stat b{display:block;font-size:22px;font-weight:900;color:var(--navy);line-height:1.1}
+.stat span{font-size:11.5px;color:var(--muted);font-weight:700}
+
+/* ---------- TABS ---------- */
+.tabs{display:flex;gap:6px;background:#e6ecf5;padding:5px;border-radius:18px;margin-bottom:16px}
+.tab{flex:1;border:0;background:transparent;padding:12px;border-radius:14px;font-size:13.5px;font-weight:900;color:var(--muted);transition:.2s}
+.tab.active{background:#fff;color:var(--navy);box-shadow:0 6px 16px rgba(15,23,42,.1)}
+.tab small{background:var(--accentSoft);color:var(--accent);padding:2px 8px;border-radius:99px;margin-right:6px;font-size:11px}
+
+/* ---------- CARD ---------- */
+.card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:20px 18px;
+  box-shadow:var(--shadow);margin-bottom:16px;animation:rise .3s ease}
+.card-title{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+.card-title h2{font-size:17px;font-weight:900;color:var(--navy)}
+.pill-badge{background:var(--accentSoft);color:var(--accent);padding:5px 12px;border-radius:999px;font-size:12px;font-weight:800}
+
+.vault-box{background:#f8fafc;border:1.5px solid var(--border);border-radius:16px;padding:14px}
+.vault-note{font-size:12px;color:var(--muted);font-weight:700;line-height:1.85;margin-bottom:12px}
+.vault-grid{display:grid;grid-template-columns:1fr auto auto;gap:8px;align-items:center}
+
+.row-form{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+.input-box{padding:11px 14px;border:1.5px solid var(--border);border-radius:13px;background:#f8fafc;font-size:13px;font-weight:700;outline:none;transition:.2s}
+.input-box:focus{border-color:var(--accent);background:#fff}
+
+.div-manage-list{display:grid;gap:8px;margin-top:10px}
+.div-manage-item{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;
+  background:#f8fafc;border:1px solid var(--border);border-radius:14px;padding:10px 12px}
+.div-manage-item input{flex:1;min-width:160px;padding:8px 11px;border:1.5px solid var(--border);border-radius:10px;background:#fff;font-size:12.5px;font-weight:800}
+
+/* ---------- PDF SETTINGS & LIVE PREVIEW ---------- */
+.pdf-layout{display:grid;grid-template-columns:1.1fr .9fr;gap:14px;align-items:start}
+.pdf-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.pdf-field{display:flex;flex-direction:column;gap:4px;background:#f8fafc;border:1px solid var(--border);border-radius:14px;padding:10px 11px}
+.pdf-field label{font-size:11.5px;font-weight:900;color:var(--navy)}
+.pdf-field small{font-size:10px;color:var(--muted);font-weight:700}
+.pdf-field input,.pdf-field select{width:100%;padding:7px 9px;border:1.5px solid var(--border);border-radius:10px;background:#fff;font-size:12px;font-weight:800;color:var(--text);outline:none}
+.pdf-field input:focus,.pdf-field select:focus{border-color:var(--accent)}
+.pdf-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;align-items:center}
+
+.paper-preview-box{background:#dbe4f0;border:1px solid #cbd5e1;border-radius:16px;padding:14px;display:flex;flex-direction:column;align-items:center;gap:10px}
+.paper-preview-head{width:100%;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;font-size:11px;font-weight:900;color:var(--navy)}
+.paper-preview-stage{width:100%;min-height:270px;display:flex;align-items:center;justify-content:center;padding:6px 0}
+.paper-sheet{background:#fff;border:1px solid #94a3b8;box-shadow:0 10px 24px rgba(15,23,42,.18);padding:8px;display:flex;flex-direction:column;gap:5px;transition:all .2s ease;overflow:hidden;max-width:100%}
+.paper-sheet-title{text-align:center;border-bottom:1px dashed #cbd5e1;padding-bottom:3px;font-size:9px;font-weight:900;color:var(--navy)}
+.paper-sheet-sub{font-size:7px;font-weight:800;color:var(--muted);text-align:center}
+.paper-sheet-table{width:100%;table-layout:fixed;border-collapse:collapse;font-size:6px;text-align:center}
+.paper-sheet-table th,.paper-sheet-table td{border:.6px solid #94a3b8;padding:0 2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.paper-sheet-table th{background:#e9eef7;color:var(--navy);font-weight:900;height:12px}
+.paper-sheet-table td.name-col{text-align:right;font-weight:800;color:var(--navy)}
+.paper-sheet-more{text-align:center;font-size:7px;font-weight:800;color:var(--muted);background:#f8fafc;border:1px dashed #cbd5e1;border-radius:6px;padding:2px 6px}
+
+/* ---------- UPLOAD ---------- */
+.upload-box{border:2px dashed #c7d2e4;background:linear-gradient(180deg,#f8fafc,#f1f5fb);border-radius:20px;
+  padding:26px 16px;text-align:center;transition:.2s;position:relative}
+.upload-box.drag,.upload-box:hover{border-color:var(--accent);background:var(--accentSoft)}
+.upload-ic{font-size:36px;margin-bottom:6px}
+.upload-box strong{display:block;font-size:14.5px;font-weight:900;color:var(--navy);margin-bottom:4px}
+.upload-box small{display:block;font-size:12px;color:var(--muted);margin-bottom:14px;line-height:1.8}
+.file-pick{display:inline-flex}
+#rosterFileInput{display:none}
+.formats{display:flex;gap:6px;justify-content:center;margin-top:12px;flex-wrap:wrap}
+.formats span{font-size:10.5px;font-weight:800;background:#fff;border:1px solid var(--border);padding:3px 9px;border-radius:8px;color:var(--muted)}
+
+/* ---------- SECTIONS / TOOLBAR ---------- */
+.sections-chips{display:flex;gap:8px;overflow-x:auto;padding:14px 2px 6px;scrollbar-width:thin}
+.sec-chip{flex:0 0 auto;border:1px solid var(--border);background:#f8fafc;color:var(--navy);padding:8px 14px;
+  border-radius:12px;font-size:12.5px;font-weight:800;transition:.18s}
+.sec-chip:hover{border-color:var(--accent)}
+.sec-chip.active{background:var(--navy);color:#fff;border-color:var(--navy)}
+.sec-chip.girls-active{background:var(--rose);color:#fff;border-color:var(--rose)}
+.toolbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:10px 0}
+.search{flex:1;min-width:180px;position:relative}
+.search input{width:100%;padding:11px 40px 11px 14px;border:1.5px solid var(--border);border-radius:13px;background:#f8fafc;
+  font-size:13px;font-weight:700;outline:none;transition:.2s}
+.search input:focus{border-color:var(--accent);background:#fff;box-shadow:0 0 0 4px rgba(37,99,235,.08)}
+.search i{position:absolute;right:13px;top:50%;transform:translateY(-50%);font-style:normal;font-size:15px}
+#activeSectionLabel{font-size:12.5px;font-weight:900;color:var(--navy)}
+
+.table-wrap{overflow:auto;max-height:380px;border-radius:16px;border:1px solid var(--border)}
+table{width:100%;border-collapse:collapse;text-align:center;font-size:12.5px;white-space:nowrap}
+th,td{padding:11px 9px;border-bottom:1px solid var(--border)}
+th{background:#f1f5f9;color:var(--navy);font-weight:900;position:sticky;top:0;z-index:2}
+td{font-weight:700}
+tbody tr:nth-child(even){background:#fafcff}
+tbody tr:hover{background:var(--accentSoft)}
+td.name{text-align:right;font-weight:800;min-width:170px}
+.code-tag{background:var(--navy);color:#fff;padding:3px 10px;border-radius:8px;font-size:11px;font-weight:800;letter-spacing:.5px;direction:ltr;display:inline-block}
+.empty{padding:34px 12px!important;color:var(--muted);font-weight:700}
+
+/* ---------- SUBJECTS ---------- */
+.add-subject{display:grid;grid-template-columns:2fr 1fr auto;gap:8px}
+.subjects-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:16px}
+.subject-card{border:1px solid var(--border);background:linear-gradient(180deg,#fff,#f8fafc);border-radius:18px;padding:14px;
+  display:flex;align-items:center;gap:12px;transition:.2s}
+.subject-card:hover{border-color:var(--accent);transform:translateY(-2px);box-shadow:var(--shadow)}
+.subj-num{width:38px;height:38px;border-radius:12px;background:var(--navy);color:#fff;display:grid;place-items:center;font-weight:900;font-size:14px;flex:0 0 auto}
+.subj-info{flex:1;min-width:0}
+.subj-info strong{display:block;font-size:13.5px;font-weight:900;color:var(--navy);overflow:hidden;text-overflow:ellipsis}
+.subj-info span{font-size:11.5px;color:var(--muted);font-weight:700;cursor:pointer;user-select:none}
+
+/* ---------- MESSAGES / TOAST ---------- */
+.msg{display:none;margin-top:12px;padding:12px 14px;border-radius:14px;font-size:12.5px;font-weight:800;line-height:1.9;white-space:pre-line}
+.msg.ok{display:block;background:var(--greenSoft);color:#047857;border:1px solid #a7f3d0}
+.msg.err{display:block;background:var(--redSoft);color:#b91c1c;border:1px solid #fecaca}
+.msg.info{display:block;background:var(--blueSoft);color:#1d4ed8;border:1px solid #bfdbfe}
+#toasts{position:fixed;bottom:84px;left:50%;transform:translateX(-50%);z-index:100;display:flex;flex-direction:column;gap:8px;width:min(92vw,380px);pointer-events:none}
+.toast{background:var(--ink);color:#fff;padding:12px 16px;border-radius:15px;font-size:12.5px;font-weight:800;box-shadow:var(--shadow2);
+  animation:toastIn .3s ease;display:flex;gap:8px;align-items:center}
+.toast.err{background:#991b1b}
+.toast.ok{background:#065f46}
+@keyframes toastIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+
+/* ---------- BOTTOM NAV (mobile) ---------- */
+.bottom-nav{display:none}
+
+@media(max-width:860px){
+  .pdf-layout{grid-template-columns:1fr}
+}
+
+@media(max-width:700px){
+  .stats{grid-template-columns:repeat(2,1fr)}
+  .subjects-list{grid-template-columns:1fr}
+  .add-subject{grid-template-columns:1fr 1fr}
+  .add-subject .btn{grid-column:1/-1}
+  .vault-grid{grid-template-columns:1fr}
+  .hero h1{font-size:21px}
+  .track-switch{width:100%}.track-btn{flex:1}
+  .tabs{display:none}
+  .bottom-nav{display:grid;grid-template-columns:1fr 1fr;position:fixed;bottom:0;left:0;right:0;z-index:50;
+    background:rgba(255,255,255,.94);backdrop-filter:blur(16px);border-top:1px solid var(--border);padding:8px 10px calc(8px + env(safe-area-inset-bottom));gap:8px}
+  .bottom-nav button{border:0;background:transparent;padding:8px;border-radius:14px;font-size:12px;font-weight:900;color:var(--muted);display:flex;flex-direction:column;align-items:center;gap:2px}
+  .bottom-nav button span{font-size:20px}
+  .bottom-nav button.active{background:var(--accentSoft);color:var(--accent)}
+}
+
+@media(max-width:460px){
+  .pdf-grid{grid-template-columns:1fr}
+}
+</style>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+</head>
+<body>
+
+<!-- APP -->
+<div id="adminContent" hidden>
+<div class="wrap">
+
+  <header class="hero">
+    <div class="hero-row">
+      <div>
+        <div class="tag">SMART ATTENDANCE</div>
+        <h1>لوحة المدير</h1>
+        <p>إدارة الفرق والمواد والأسماء وإعدادات PDF محفوظة على قاعدة بيانات الكلية.</p>
+      </div>
+      <div class="hero-actions">
+        <a id="doctorPageLink" href="doctor.html" class="btn gold btn-sm">👨‍🏫 صفحة الدكتور</a>
+        <button type="button" class="btn gray btn-sm" id="lockBtn">🔒 قفل</button>
+      </div>
+    </div>
+    <span class="ctx-badge"><i class="dot"></i><span id="headerSummaryBadge">كود الكلية • فرقة • بنين</span></span>
+  </header>
+
+  <div class="picker">
+    <div class="picker-inner">
+      <div class="year-row" id="yearButtons"></div>
+      <div class="track-switch">
+        <button type="button" class="track-btn students active" id="trackBoysBtn">🎓 بنين</button>
+        <button type="button" class="track-btn girls" id="trackGirlsBtn">🌸 بنات</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- إدارة عدد الفرق وأسمائها -->
+  <div class="card">
+    <div class="card-title">
+      <h2>🎓 تحديد عدد الفرق وأسمائها</h2>
+      <span class="pill-badge" id="divisionsCountBadge">0 فرقة</span>
+    </div>
+
+    <div class="row-form">
+      <input type="text" id="newDivName" class="input-box" placeholder="اسم الفرقة الجديدة (مثال: الفرقة الأولى)" style="flex:2;min-width:180px">
+      <button type="button" class="btn blue" id="addDivBtn">+ إضافة فرقة</button>
+    </div>
+
+    <div class="row-form" style="margin-bottom:4px">
+      <span style="font-size:12px;font-weight:800;color:var(--muted)">أو حدد عدد فرق لإنشاء خاناتها وتسميتها:</span>
+      <input type="number" id="setDivCountInput" class="input-box" min="0" max="20" placeholder="العدد" style="width:95px;padding:8px 10px">
+      <button type="button" class="btn soft-btn btn-sm" id="applyDivCountBtn">تطبيق العدد</button>
+    </div>
+
+    <div class="div-manage-list" id="divisionsManageList"></div>
+  </div>
+
+  <!-- التحكم في شكل وأبعاد ورقة PDF مع معاينة مباشرة -->
+  <div class="card">
+    <div class="card-title">
+      <h2>🖨️ التحكم في شكل وأبعاد ورقة PDF</h2>
+      <span class="pill-badge" id="pdfConfigBadge">50 خانة • A4 أفقي</span>
+    </div>
+
+    <div class="pdf-layout">
+      <div>
+        <div class="pdf-grid">
+          <div class="pdf-field">
+            <label for="pdfRowsCount">عدد خانات الأسماء في الورقة</label>
+            <input type="number" id="pdfRowsCount" min="5" max="120" step="1" value="50">
+            <small>مثال: 50 أو 30 أو 40 خانة</small>
+          </div>
+
+          <div class="pdf-field">
+            <label for="pdfOrientation">اتجاه الورقة</label>
+            <select id="pdfOrientation">
+              <option value="landscape" selected>أفقي (Landscape)</option>
+              <option value="portrait">طولي (Portrait)</option>
+            </select>
+            <small>يتحكم في اتجاه الطباعة والصفحة</small>
+          </div>
+
+          <div class="pdf-field">
+            <label for="pdfPaperSize">مقاس الورقة</label>
+            <select id="pdfPaperSize">
+              <option value="A4" selected>A4</option>
+              <option value="A3">A3</option>
+              <option value="Letter">Letter</option>
+            </select>
+            <small>مقاس الورقة القياسي للطباعة</small>
+          </div>
+
+          <div class="pdf-field">
+            <label for="pdfRowHeightMm">ارتفاع خانة الاسم (مم)</label>
+            <input type="number" id="pdfRowHeightMm" min="2" max="20" step="0.1" value="3.15">
+            <small>يتحكم في طول/ارتفاع كل صف في الجدول</small>
+          </div>
+
+          <div class="pdf-field">
+            <label for="pdfWidthMm">عرض الورقة المخصص (مم)</label>
+            <input type="number" id="pdfWidthMm" min="0" max="1000" step="1" placeholder="تلقائي حسب المقاس">
+            <small>اتركه فارغًا لاستخدام مقاس الورقة</small>
+          </div>
+
+          <div class="pdf-field">
+            <label for="pdfHeightMm">طول الورقة المخصص (مم)</label>
+            <input type="number" id="pdfHeightMm" min="0" max="1500" step="1" placeholder="تلقائي حسب المقاس">
+            <small>مثال: 297 مم لطول A4 أو 210 مم لعرضه</small>
+          </div>
+
+          <div class="pdf-field" style="grid-column:1 / -1">
+            <label for="pdfNameColPct">عرض عمود الاسم (%)</label>
+            <input type="number" id="pdfNameColPct" min="10" max="55" step="0.5" value="23">
+            <small>يتحكم في عرض خانة الاسم داخل الكشف</small>
+          </div>
+        </div>
+
+        <div class="pdf-actions">
+          <button type="button" class="btn blue" id="savePdfConfigBtn">💾 حفظ إعدادات PDF</button>
+          <button type="button" class="btn soft-btn" id="resetPdfConfigBtn">↺ استعادة الافتراضي</button>
+        </div>
+        <div class="msg" id="pdfMsg"></div>
+      </div>
+
+      <div class="paper-preview-box">
+        <div class="paper-preview-head">
+          <span>👁️ معاينة حية للورقة</span>
+          <span id="previewDimensionsLabel">297 × 210 مم</span>
+        </div>
+        <div class="paper-preview-stage">
+          <div class="paper-sheet" id="paperPreviewSheet">
+            <div class="paper-sheet-title">كشف حضور وغياب</div>
+            <div class="paper-sheet-sub" id="paperPreviewSub">50 خانة اسم</div>
+            <table class="paper-sheet-table" id="paperPreviewTable">
+              <thead>
+                <tr>
+                  <th style="width:10%">م</th>
+                  <th id="previewNameTh" style="width:38%">الاسم</th>
+                  <th style="width:20%">الشعبة</th>
+                  <th style="width:16%">حاضر</th>
+                  <th style="width:16%">غياب</th>
+                </tr>
+              </thead>
+              <tbody id="paperPreviewTbody"></tbody>
+            </table>
+            <div class="paper-sheet-more" id="paperPreviewMore">إجمالي الخانات: 50</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <section class="stats">
+    <div class="stat"><div class="stat-ic">👥</div><div><b id="statRecords">0</b><span>إجمالي السجلات</span></div></div>
+    <div class="stat"><div class="stat-ic">🗂️</div><div><b id="statSections">0</b><span>عدد الشعب</span></div></div>
+    <div class="stat"><div class="stat-ic">📚</div><div><b id="statSubjects">0</b><span>عدد المواد</span></div></div>
+    <div class="stat"><div class="stat-ic">📍</div><div><b id="statCurrent" style="font-size:15px">—</b><span>الشعبة المعروضة</span></div></div>
+  </section>
+
+  <nav class="tabs">
+    <button type="button" class="tab active" data-tab="roster">📥 سجل الأسماء <small id="tabRosterCount">0</small></button>
+    <button type="button" class="tab" data-tab="subjects">📚 المواد <small id="tabSubjectsCount">0</small></button>
+  </nav>
+
+  <!-- ROSTER -->
+  <div id="panelRoster">
+    <div class="card">
+      <div class="card-title">
+        <h2 id="rosterCardTitle">📥 سجل الأسماء</h2>
+        <span class="pill-badge" id="rosterCountBadge">0 سجل • 0 شعبة</span>
+      </div>
+
+      <div class="upload-box" id="uploadDropBox">
+        <div class="upload-ic">📄</div>
+        <strong id="uploadBoxTitle">ارفع ملف البيانات</strong>
+        <small id="uploadBoxDesc">اسحب الملف هنا أو اضغط للاختيار. يتم تحديد الشعب تلقائيًا.</small>
+        <label class="btn accent-btn file-pick" for="rosterFileInput">اختيار ملف</label>
+        <input type="file" id="rosterFileInput" accept=".xlsx,.xls,.csv,.pdf,application/pdf">
+        <div class="formats"><span>XLSX</span><span>XLS</span><span>CSV</span><span>PDF</span></div>
+      </div>
+      <div class="msg" id="rosterMsg"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">
+        <h2>👀 عرض الأسماء</h2>
+        <button type="button" class="btn red btn-sm" id="clearRosterBtn">🗑️ مسح سجل هذه الفئة</button>
+      </div>
+      <div class="sections-chips" id="detectedSectionsRow"></div>
+      <div class="toolbar">
+        <div class="search"><i>🔎</i><input type="search" id="rosterSearch" placeholder="ابحث بالاسم أو الرقم القومي أو الكود..."></div>
+        <span id="activeSectionLabel">لا توجد شعب مرفوعة بعد</span>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>م</th><th>الاسم</th><th>الرقم القومي</th><th>الشعبة</th><th>الكود</th><th>حذف</th></tr></thead>
+          <tbody id="rosterTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- SUBJECTS -->
+  <div id="panelSubjects" hidden>
+    <div class="card">
+      <div class="card-title">
+        <h2 id="subjectsCardTitle">📚 مواد الفرقة</h2>
+        <span class="pill-badge" id="subjectsCountBadge">0 مادة</span>
+      </div>
+      <div class="add-subject">
+        <input type="text" id="newSubjectName" class="input-box" placeholder="اسم المادة الجديدة...">
+        <input type="email" id="newSubjectPass" class="input-box" placeholder="بريد الدكتور (اختياري)">
+        <button type="button" class="btn blue" id="addSubjectBtn">+ إضافة مادة</button>
+      </div>
+      <div class="row-form" style="margin-top:10px;margin-bottom:0">
+        <span style="font-size:12px;font-weight:800;color:var(--muted)">أو حدد عدد مواد الفرقة:</span>
+        <input type="number" id="setSubCountInput" class="input-box" min="0" max="50" placeholder="العدد" style="width:95px;padding:8px 10px">
+        <button type="button" class="btn soft-btn btn-sm" id="applySubCountBtn">تطبيق العدد</button>
+      </div>
+      <div class="subjects-list" id="subjectsList"></div>
+      <div class="msg" id="subjectsMsg"></div>
+    </div>
+  </div>
+
+</div>
+
+<div class="bottom-nav">
+  <button type="button" class="active" data-tab="roster"><span>📥</span>السجل</button>
+  <button type="button" data-tab="subjects"><span>📚</span>المواد</button>
+</div>
+</div>
+
+<div id="toasts"></div>
+
+<script>
+"use strict";
+const SB_URL = "https://vcthmupiuzaligianiyq.supabase.co";
+const SB_KEY = "sb_publishable_qYkNFfJ2dgsLaq7s7OoD6A_FsFWqUUX";
+const db = window.supabase.createClient(SB_URL, SB_KEY);
+async function q(p){ const {data,error} = await p; if(error) throw error; return data; }
+function errText(e){
+  const m = String((e && e.message) || e);
+  if(/Invalid login/i.test(m)) return "البريد أو كلمة المرور غير صحيحة.";
+  if(/not confirmed/i.test(m)) return "فعّل الحساب من رسالة البريد أولًا.";
+  if(/already registered/i.test(m)) return "هذا البريد مسجل بالفعل.";
+  if(/foreign key/i.test(m)) return "لا يمكن الحذف: فيه محاضرات أو حضور مسجل عليه.";
+  if(/duplicate key/i.test(m)) return "البيانات دي مسجلة قبل كده (اسم أو رقم مكرر).";
+  if(/Failed to fetch/i.test(m)) return "تعذر الاتصال. راجع الإنترنت وحاول تاني.";
+  return m;
+}
+function esc(v){ return String(v ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
+const COLLEGE_CODE = String(new URLSearchParams(location.search).get("college") || "").trim().toUpperCase();
+
+/* ---------- تسجيل الدخول ---------- */
+function authGate(title, onUser){
+  const box = document.createElement("div");
+  box.style.cssText = "position:fixed;inset:0;z-index:20000;background:#0b1530;display:flex;align-items:center;justify-content:center;padding:18px;overflow:auto";
+  box.innerHTML = `<div style="background:#fff;border-radius:24px;padding:26px 20px;width:100%;max-width:380px;text-align:center">
+    <h2 style="color:#101d36;font-size:20px;margin-bottom:14px">${title}</h2>
+    <input id="gEmail" type="email" dir="ltr" placeholder="البريد الإلكتروني" autocomplete="email">
+    <input id="gPass" type="password" dir="ltr" placeholder="كلمة المرور" autocomplete="current-password">
+    <div id="gMsg" style="color:#dc2626;font-size:12px;font-weight:800;min-height:22px;margin:6px 0"></div>
+    <button type="button" id="gIn">دخول</button>
+    <button type="button" id="gUp">إنشاء حساب جديد</button></div>`;
+  box.querySelectorAll("input").forEach(i => i.style.cssText = "width:100%;padding:12px;margin-bottom:8px;border:1.5px solid #e2e8f0;border-radius:12px;text-align:center");
+  box.querySelectorAll("button").forEach((b,i) => b.style.cssText = "width:100%;padding:12px;margin-top:8px;border:0;border-radius:12px;font-weight:900;" + (i ? "background:#eef2f7;color:#101d36" : "background:#2563eb;color:#fff"));
+  document.body.appendChild(box);
+  const g = id => box.querySelector("#"+id);
+  const fail = e => g("gMsg").textContent = errText(e);
+  async function enter(user){
+    try{ await onUser(user); box.remove(); }
+    catch(e){ await db.auth.signOut(); fail(e); }
+  }
+  g("gIn").onclick = async () => {
+    const {data,error} = await db.auth.signInWithPassword({email:g("gEmail").value.trim(), password:g("gPass").value});
+    if(error) return fail(error);
+    enter(data.user);
+  };
+  g("gUp").onclick = async () => {
+    const {data,error} = await db.auth.signUp({email:g("gEmail").value.trim(), password:g("gPass").value});
+    if(error) return fail(error);
+    if(data.session) return enter(data.user);
+    fail("تم إنشاء الحساب. افتح رسالة التفعيل في بريدك ثم اضغط دخول.");
+  };
+  g("gPass").addEventListener("keydown", e => { if(e.key === "Enter") g("gIn").click(); });
+  db.auth.getSession().then(({data}) => { if(data.session) enter(data.session.user); });
+}
+async function signOut(){ await db.auth.signOut(); location.reload(); }
+async function loadCollege(){
+  if(!COLLEGE_CODE) throw new Error("افتح الصفحة من رابط الكلية (لازم يكون فيه ?college=الكود).");
+  const c = await q(db.from("colleges").select("*").eq("code", COLLEGE_CODE).maybeSingle());
+  if(!c || c.status !== "approved") throw new Error("حسابك مش مضاف للكلية دي، أو الكلية لسه متعتمدتش.");
+  return c;
+}
+
+const DEFAULT_PDF_CONFIG={rowsCount:50,orientation:"landscape",paperSize:"A4",widthMm:0,heightMm:0,rowHeightMm:3.15,nameColPct:23};
+const PAPER_DIMS_MM={A4:{w:210,h:297},A3:{w:297,h:420},Letter:{w:215.9,h:279.4}};
+const $ = id => document.getElementById(id);
+let college=null, divisions=[], studentsAll=[], pdfConfig={...DEFAULT_PDF_CONFIG};
+let currentDivId="", currentTrack="students", currentTab="roster", selectedSection=null, searchQuery="";
+
+async function allStudents(){
+  let out=[];
+  for(let from=0;;from+=1000){
+    const page=await q(db.from("students").select("*").eq("college_id",college.id).eq("active",true).order("id").range(from,from+999));
+    out=out.concat(page); if(page.length<1000) return out;
+  }
+}
+async function reload(){
+  const [divs,subs,links,studs,pdf]=await Promise.all([
+    q(db.from("divisions").select("*").eq("college_id",college.id).order("sort_order").order("name")),
+    q(db.from("subjects").select("*").eq("college_id",college.id).order("name")),
+    q(db.from("subject_doctors").select("subject_id,user_id").eq("college_id",college.id)),
+    allStudents(),
+    q(db.from("pdf_settings").select("config").eq("college_id",college.id).maybeSingle())
+  ]);
+  divisions=divs.map(d=>({id:d.id,name:d.name,subjects:subs.filter(s=>s.division_id===d.id).map(s=>({id:s.id,name:s.name,doctors:links.filter(l=>l.subject_id===s.id).length}))}));
+  studentsAll=studs.map(x=>({id:x.id,divId:x.division_id,track:x.track,name:x.full_name,nationalId:x.national_id,section:x.section,serial:x.serial,code:x.code}));
+  pdfConfig={...DEFAULT_PDF_CONFIG,...(pdf&&pdf.config||{})};
+  refreshUI();
+}
+async function act(fn, msgId, okText){
+  try{ await fn(); await reload(); if(okText) showMsg(msgId,"ok",okText); return true; }
+  catch(e){ toast("err",errText(e)); await reload().catch(()=>{}); return false; }
+}
+function loadPdfConfig(){ return {...pdfConfig}; }
+function resolvePaperDimensionsMm(cfg){
+  const base = PAPER_DIMS_MM[cfg.paperSize] || PAPER_DIMS_MM.A4;
+  let w = cfg.orientation === "landscape" ? Math.max(base.w, base.h) : Math.min(base.w, base.h);
+  let h = cfg.orientation === "landscape" ? Math.min(base.w, base.h) : Math.max(base.w, base.h);
+  if(cfg.widthMm > 0) w = cfg.widthMm;
+  if(cfg.heightMm > 0) h = cfg.heightMm;
+  return { w, h };
+}
+
+function renderPaperPreview(cfg){
+  const dims = resolvePaperDimensionsMm(cfg);
+  const orientLabel = cfg.orientation === "portrait" ? "طولي" : "أفقي";
+  const badgeDims = (cfg.widthMm > 0 && cfg.heightMm > 0)
+    ? `${cfg.widthMm}×${cfg.heightMm}مم`
+    : `${cfg.paperSize} ${orientLabel}`;
+
+  $("pdfConfigBadge").textContent = `${cfg.rowsCount} خانة • ${badgeDims}`;
+  $("previewDimensionsLabel").textContent = `${dims.w} × ${dims.h} مم`;
+  $("paperPreviewSub").textContent = `${divLabel()} • ${cfg.rowsCount} خانة اسم • ارتفاع الصف ${cfg.rowHeightMm} مم`;
+
+  const sheet = $("paperPreviewSheet");
+  const maxStageW = 340;
+  const maxStageH = 260;
+  const ratio = dims.w / Math.max(1, dims.h);
+  let previewW = maxStageW;
+  let previewH = previewW / ratio;
+  if(previewH > maxStageH){
+    previewH = maxStageH;
+    previewW = previewH * ratio;
+  }
+  sheet.style.width = `${Math.round(previewW)}px`;
+  sheet.style.height = `${Math.round(previewH)}px`;
+
+  const namePct = Math.max(15, Math.min(60, cfg.nameColPct * 1.65));
+  $("previewNameTh").style.width = `${namePct}%`;
+
+  const tbody = $("paperPreviewTbody");
+  tbody.replaceChildren();
+  const rowPx = Math.max(6, Math.min(18, Math.round(cfg.rowHeightMm * 2.4)));
+  const visibleSampleRows = Math.min(cfg.rowsCount, Math.max(5, Math.floor((previewH - 56) / rowPx)));
+
+  for(let i = 1; i <= visibleSampleRows; i++){
+    const tr = document.createElement("tr");
+    tr.style.height = `${rowPx}px`;
+    const tdNum = document.createElement("td"); tdNum.textContent = i;
+    const tdName = document.createElement("td"); tdName.className = "name-col"; tdName.textContent = `اسم ${i}`;
+    const tdSec = document.createElement("td"); tdSec.textContent = "1";
+    const tdP = document.createElement("td"); tdP.textContent = "—";
+    const tdA = document.createElement("td"); tdA.textContent = "—";
+    tr.append(tdNum, tdName, tdSec, tdP, tdA);
+    tbody.appendChild(tr);
+  }
+
+  $("paperPreviewMore").textContent = cfg.rowsCount > visibleSampleRows
+    ? `... + ${cfg.rowsCount - visibleSampleRows} خانة أخرى (الإجمالي: ${cfg.rowsCount} خانة)`
+    : `إجمالي الخانات: ${cfg.rowsCount}`;
+}
+
+function populatePdfForm(cfg = loadPdfConfig()){
+  $("pdfRowsCount").value = cfg.rowsCount;
+  $("pdfOrientation").value = cfg.orientation;
+  $("pdfPaperSize").value = cfg.paperSize;
+  $("pdfWidthMm").value = cfg.widthMm > 0 ? cfg.widthMm : "";
+  $("pdfHeightMm").value = cfg.heightMm > 0 ? cfg.heightMm : "";
+  $("pdfRowHeightMm").value = cfg.rowHeightMm;
+  $("pdfNameColPct").value = cfg.nameColPct;
+  renderPaperPreview(cfg);
+}
+
+function readPdfForm(){
+  return {
+    rowsCount: Math.max(5, Math.min(120, parseInt($("pdfRowsCount").value, 10) || DEFAULT_PDF_CONFIG.rowsCount)),
+    orientation: $("pdfOrientation").value === "portrait" ? "portrait" : "landscape",
+    paperSize: ["A4", "A3", "Letter"].includes($("pdfPaperSize").value) ? $("pdfPaperSize").value : "A4",
+    widthMm: Math.max(0, Math.min(1000, Number($("pdfWidthMm").value) || 0)),
+    heightMm: Math.max(0, Math.min(1500, Number($("pdfHeightMm").value) || 0)),
+    rowHeightMm: Math.max(2, Math.min(20, Number($("pdfRowHeightMm").value) || DEFAULT_PDF_CONFIG.rowHeightMm)),
+    nameColPct: Math.max(10, Math.min(55, Number($("pdfNameColPct").value) || DEFAULT_PDF_CONFIG.nameColPct))
+  };
+}
+
+["pdfRowsCount","pdfOrientation","pdfPaperSize","pdfWidthMm","pdfHeightMm","pdfRowHeightMm","pdfNameColPct"].forEach(id => {
+  $(id).addEventListener("input", () => renderPaperPreview(readPdfForm()));
+  $(id).addEventListener("change", () => renderPaperPreview(readPdfForm()));
+});
+
+$("savePdfConfigBtn").addEventListener("click", () => {
+  const cfg = readPdfForm();
+  savePdfConfig(cfg);
+  populatePdfForm(cfg);
+  showMsg("pdfMsg", "ok", `تم حفظ إعدادات ورقة PDF (${cfg.rowsCount} خانة اسم، ارتفاع صف ${cfg.rowHeightMm}مم، عرض الاسم ${cfg.nameColPct}%) وتحديثها لصفحة الدكتور.`);
+});
+
+$("resetPdfConfigBtn").addEventListener("click", () => {
+  savePdfConfig({ ...DEFAULT_PDF_CONFIG });
+  populatePdfForm({ ...DEFAULT_PDF_CONFIG });
+  showMsg("pdfMsg", "ok", "تمت استعادة الإعدادات الافتراضية لورقة PDF (50 خانة • A4 أفقي).");
+});
+
+function populatePdfForm(cfg = loadPdfConfig()){
+  $("pdfRowsCount").value = cfg.rowsCount;
+  $("pdfOrientation").value = cfg.orientation;
+  $("pdfPaperSize").value = cfg.paperSize;
+  $("pdfWidthMm").value = cfg.widthMm > 0 ? cfg.widthMm : "";
+  $("pdfHeightMm").value = cfg.heightMm > 0 ? cfg.heightMm : "";
+  $("pdfRowHeightMm").value = cfg.rowHeightMm;
+  $("pdfNameColPct").value = cfg.nameColPct;
+  renderPaperPreview(cfg);
+}
+
+function readPdfForm(){
+  return {
+    rowsCount: Math.max(5, Math.min(120, parseInt($("pdfRowsCount").value, 10) || DEFAULT_PDF_CONFIG.rowsCount)),
+    orientation: $("pdfOrientation").value === "portrait" ? "portrait" : "landscape",
+    paperSize: ["A4", "A3", "Letter"].includes($("pdfPaperSize").value) ? $("pdfPaperSize").value : "A4",
+    widthMm: Math.max(0, Math.min(1000, Number($("pdfWidthMm").value) || 0)),
+    heightMm: Math.max(0, Math.min(1500, Number($("pdfHeightMm").value) || 0)),
+    rowHeightMm: Math.max(2, Math.min(20, Number($("pdfRowHeightMm").value) || DEFAULT_PDF_CONFIG.rowHeightMm)),
+    nameColPct: Math.max(10, Math.min(55, Number($("pdfNameColPct").value) || DEFAULT_PDF_CONFIG.nameColPct))
+  };
+}
+
+["pdfRowsCount","pdfOrientation","pdfPaperSize","pdfWidthMm","pdfHeightMm","pdfRowHeightMm","pdfNameColPct"].forEach(id => {
+  $(id).addEventListener("input", () => renderPaperPreview(readPdfForm()));
+  $(id).addEventListener("change", () => renderPaperPreview(readPdfForm()));
+});
+
+
+async function savePdf(cfg,text){ await act(()=>q(db.from("pdf_settings").upsert({college_id:college.id,config:cfg})),"pdfMsg",text); }
+$("savePdfConfigBtn").addEventListener("click",()=>savePdf(readPdfForm(),"تم حفظ إعدادات PDF."));
+$("resetPdfConfigBtn").addEventListener("click",()=>savePdf({...DEFAULT_PDF_CONFIG},"تمت استعادة الإعدادات الافتراضية."));
+function getCurrentDiv(){ return divisions.find(d=>d.id===currentDivId)||null; }
+function divLabel(div=getCurrentDiv()){ return div?div.name:"لا توجد فرقة"; }
+function trackLabel(tr=currentTrack){ return tr==="girls"?"بنات":"بنين"; }
+function loadRoster(divId=currentDivId,tr=currentTrack){ return studentsAll.filter(s=>s.divId===divId&&s.track===tr); }
+function loadSubjects(divId=currentDivId){ const d=divisions.find(x=>x.id===divId); return d?d.subjects:[]; }
+function getDetectedSections(list){ return Array.from(new Set(list.map(s=>Number(s.section)).filter(n=>n>=1))).sort((a,b)=>a-b); }
+function normalizeDigits(v){
+  return String(v ?? "")
+    .replace(/[٠-٩]/g,d=>String("٠١٢٣٤٥٦٧٨٩".indexOf(d)))
+    .replace(/[۰-۹]/g,d=>String("۰۱۲۳۴۵٦٧٨٩".indexOf(d)));
+}
+function normalizeHeader(v){
+  return String(v ?? "").trim().toLowerCase()
+    .replace(/[\s_\-ـ]/g,"").replace(/[أإآ]/g,"ا").replace(/ى/g,"ي").replace(/[ًٌٍَُِّْ]/g,"");
+}
+function cleanCell(v){ return normalizeDigits(v).trim().replace(/\.0$/,""); }
+
+/* ---------- feedback ---------- */
+function toast(type, text){
+  const t = document.createElement("div");
+  t.className = "toast " + type;
+  t.textContent = (type === "ok" ? "✅ " : type === "err" ? "⚠️ " : "ℹ️ ") + String(text).split("\n")[0];
+  $("toasts").appendChild(t);
+  setTimeout(() => t.remove(), 3200);
+}
+function showMsg(elId, type, text){
+  const el = $(elId);
+  el.className = "msg " + type;
+  el.textContent = text;
+  if(type !== "info") toast(type, text);
+}
+function clearMsg(elId){ const el = $(elId); el.className = "msg"; el.textContent = ""; }
+
+
+/* إضافة / تعديل / حذف */
+const newDiv=(name,i)=>({college_id:college.id,name,sort_order:i});
+$("addDivBtn").addEventListener("click",async()=>{
+  const name=$("newDivName").value.trim(); if(!name) return $("newDivName").focus();
+  if(await act(()=>q(db.from("divisions").insert(newDiv(name,divisions.length+1))))){ $("newDivName").value=""; toast("ok",`تمت إضافة (${name})`); }
+});
+$("applyDivCountBtn").addEventListener("click",async()=>{
+  const n=Math.max(0,Math.min(20,parseInt($("setDivCountInput").value,10)||0));
+  if(n>divisions.length){
+    const rows=[]; for(let i=divisions.length;i<n;i++) rows.push(newDiv(`فرقة ${i+1}`,i+1));
+    await act(()=>q(db.from("divisions").insert(rows)));
+  }else if(n<divisions.length){
+    const drop=divisions.slice(n);
+    if(!confirm(`هيتم حذف: ${drop.map(d=>d.name).join("، ")} بطلابها وموادها. متأكد؟`)) return;
+    await act(()=>q(db.from("divisions").delete().in("id",drop.map(d=>d.id))));
+  }
+});
+function renderDivisionsManager(){
+  $("divisionsCountBadge").textContent = `${divisions.length} فرقة`;
+  $("setDivCountInput").value = divisions.length;
+  const wrap = $("divisionsManageList");
+  wrap.replaceChildren();
+
+  if(!divisions.length){
+    const p = document.createElement("p");
+    p.style.cssText = "font-size:12.5px;color:var(--muted);padding:8px 2px;font-weight:700";
+    p.textContent = "لا توجد فرق مضافة بعد. أضف فرقة أو حدد عدد الفرق بالأعلى.";
+    wrap.appendChild(p);
+    return;
+  }
+
+  divisions.forEach((div, idx) => {
+    const row = document.createElement("div");
+    row.className = "div-manage-item";
+
+    const badge = document.createElement("span");
+    badge.style.cssText = "font-size:12px;font-weight:900;color:var(--muted)";
+    badge.textContent = `#${idx + 1}`;
+
+    const inp = document.createElement("input");
+    inp.type = "text";
+    inp.value = div.name;
+    inp.placeholder = "اسم الفرقة";
+    inp.addEventListener("change", () => {
+      const val = inp.value.trim();
+      if(!val){ inp.value = div.name; return; }
+      act(()=>q(db.from("divisions").update({name:val}).eq("id",div.id)));
+    });
+
+    const delBtn = document.createElement("button");
+    delBtn.type = "button";
+    delBtn.className = "btn red btn-sm";
+    delBtn.textContent = "حذف";
+    delBtn.addEventListener("click", () => {
+      if(!confirm(`حذف (${div.name}) بطلابها وموادها؟`)) return;
+      act(()=>q(db.from("divisions").delete().eq("id",div.id)));
+    });
+
+    row.append(badge, inp, delBtn);
+    wrap.appendChild(row);
+  });
+}
+
+function switchContext(nextDivId, nextTrack){
+  currentDivId = String(nextDivId || "");
+  currentTrack = nextTrack === "girls" ? "girls" : "students";
+  selectedSection = null;
+  searchQuery = "";
+  $("rosterSearch").value = "";
+  clearMsg("rosterMsg");
+  clearMsg("subjectsMsg");
+  refreshUI();
+}
+
+function switchTab(tab){
+  currentTab = tab;
+  $("panelRoster").hidden = tab !== "roster";
+  $("panelSubjects").hidden = tab !== "subjects";
+  document.querySelectorAll("[data-tab]").forEach(b => b.classList.toggle("active", b.dataset.tab === tab));
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+document.querySelectorAll("[data-tab]").forEach(b => b.addEventListener("click", () => switchTab(b.dataset.tab)));
+
+/* ---------- render ---------- */
+function refreshUI(){
+  if(!divisions.some(d => d.id === currentDivId)){
+    currentDivId = divisions[0]?.id || "";
+  }
+
+  const dLbl = divLabel();
+  const tLbl = trackLabel();
+  const list = loadRoster(currentDivId, currentTrack);
+  const sections = getDetectedSections(list);
+  const subjects = loadSubjects(currentDivId);
+
+  if(selectedSection !== null && !sections.includes(selectedSection)){
+    selectedSection = sections.length ? sections[0] : null;
+  }
+  if(selectedSection === null && sections.length) selectedSection = sections[0];
+
+  document.body.classList.toggle("girls", currentTrack === "girls");
+  $("headerSummaryBadge").textContent = `${college.name} • ${dLbl} • ${tLbl}`;
+  const docQuery = new URLSearchParams({
+    college: COLLEGE_CODE,
+    div: currentDivId || "",
+    track: currentTrack
+  });
+  $("doctorPageLink").href = `doctor.html?${docQuery.toString()}`;
+  $("trackBoysBtn").classList.toggle("active", currentTrack === "students");
+  $("trackGirlsBtn").classList.toggle("active", currentTrack === "girls");
+
+  $("rosterCardTitle").textContent = (currentTrack === "girls" ? "🌸 سجل بنات — " : "📥 سجل بنين — ") + dLbl;
+  $("rosterCountBadge").textContent = `${list.length} سجل • ${sections.length} شعبة`;
+  $("uploadBoxTitle").textContent = `ارفع ملف بيانات (${tLbl}) — ${dLbl}`;
+  $("uploadBoxDesc").textContent = `اسحب الملف هنا أو اضغط للاختيار. ستظهر البيانات لصفحة الدكتور في ${dLbl} (${tLbl}).`;
+  $("subjectsCardTitle").textContent = `📚 مواد ${dLbl}`;
+  $("setSubCountInput").value = subjects.length;
+
+  $("statRecords").textContent = list.length;
+  $("statSections").textContent = sections.length;
+  $("statSubjects").textContent = subjects.length;
+  $("statCurrent").textContent = selectedSection !== null ? `شعبة ${selectedSection}` : "—";
+  $("tabRosterCount").textContent = list.length;
+  $("tabSubjectsCount").textContent = subjects.length;
+
+  populatePdfForm(loadPdfConfig());
+  renderDivisionsManager();
+  renderYearButtons();
+  renderDetectedSections(sections, list);
+  renderRosterTable(list);
+  renderSubjectsList();
+}
+
+function renderYearButtons(){
+  const wrap = $("yearButtons");
+  wrap.replaceChildren();
+  if(!divisions.length){
+    const span = document.createElement("span");
+    span.style.cssText = "font-size:12px;color:var(--muted);font-weight:700";
+    span.textContent = "لا توجد فرق بعد";
+    wrap.appendChild(span);
+    return;
+  }
+  divisions.forEach(d => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "year-btn" + (d.id === currentDivId ? " active" : "");
+    b.textContent = d.name;
+    b.addEventListener("click", () => switchContext(d.id, currentTrack));
+    wrap.appendChild(b);
+  });
+}
+
+function renderDetectedSections(sections, list){
+  const wrap = $("detectedSectionsRow");
+  wrap.replaceChildren();
+  if(!sections.length){
+    $("activeSectionLabel").textContent = `لا توجد شعب مرفوعة لـ(${trackLabel()}) ${divLabel()}`;
+    return;
+  }
+  sections.forEach(sec => {
+    const count = list.filter(s => Number(s.section) === sec).length;
+    const chip = document.createElement("button");
+    chip.type = "button";
+    const isActive = selectedSection === sec;
+    chip.className = "sec-chip" + (isActive ? (currentTrack === "girls" ? " girls-active" : " active") : "");
+    chip.textContent = `شعبة ${sec} (${count})`;
+    chip.addEventListener("click", () => { selectedSection = sec; refreshUI(); });
+    wrap.appendChild(chip);
+  });
+  $("activeSectionLabel").textContent = searchQuery
+    ? "نتائج البحث في كل الشعب"
+    : `${divLabel()} • ${trackLabel()} — شعبة ${selectedSection}`;
+}
+
+function renderRosterTable(list){
+  const tbody = $("rosterTableBody");
+  tbody.replaceChildren();
+  const q = normalizeDigits(searchQuery).trim().toLowerCase();
+
+  let filtered;
+  if(q){
+    filtered = list.filter(s =>
+      String(s.name).toLowerCase().includes(q) || String(s.nationalId).includes(q) || String(s.code).toLowerCase().includes(q));
+  }else{
+    filtered = selectedSection === null ? [] : list.filter(s => Number(s.section) === selectedSection);
+  }
+  filtered = filtered.slice().sort((a,b) => Number(a.section) - Number(b.section) || Number(a.serial) - Number(b.serial));
+
+  if(!filtered.length){
+    const tr = document.createElement("tr");
+    const td = document.createElement("td");
+    td.colSpan = 6; td.className = "empty";
+    td.textContent = q ? "لا توجد نتائج مطابقة للبحث."
+      : list.length ? "لا توجد أسماء في هذه الشعبة."
+      : `📭 ارفع ملف بيانات (${trackLabel()}) ${divLabel()} لعرض الأسماء والشعب.`;
+    tr.appendChild(td); tbody.appendChild(tr);
+    return;
+  }
+
+  filtered.forEach(s => {
+    const tr = document.createElement("tr");
+    const tdSer = document.createElement("td"); tdSer.textContent = s.serial;
+    const tdName = document.createElement("td"); tdName.className = "name"; tdName.textContent = s.name;
+    const tdNid = document.createElement("td"); tdNid.textContent = s.nationalId;
+    const tdSec = document.createElement("td"); tdSec.textContent = s.section;
+    const tdCode = document.createElement("td");
+    const tag = document.createElement("span"); tag.className = "code-tag"; tag.textContent = s.code;
+    tdCode.appendChild(tag);
+
+    const tdDel = document.createElement("td");
+    const delBtn = document.createElement("button");
+    delBtn.type = "button";
+    delBtn.className = "btn red btn-sm";
+    delBtn.textContent = "🗑️";
+    delBtn.title = "حذف";
+    delBtn.addEventListener("click", () => {
+      if(!confirm(`حذف (${s.name}) من (${trackLabel()}) ${divLabel()}؟`)) return;
+      act(()=>q(db.from("students").update({active:false}).eq("id",s.id)),"rosterMsg",`تم حذف (${s.name}).`);
+    });
+    tdDel.appendChild(delBtn);
+
+    tr.append(tdSer, tdName, tdNid, tdSec, tdCode, tdDel);
+    tbody.appendChild(tr);
+  });
+}
+
+
+function renderSubjectsList(){
+  const wrap=$("subjectsList"); wrap.replaceChildren();
+  const list=loadSubjects(); $("subjectsCountBadge").textContent=`${list.length} مادة`;
+  if(!list.length){ wrap.textContent=getCurrentDiv()?`📭 لا توجد مواد مسجلة لـ${divLabel()}.`:"أضف فرقة أولًا."; return; }
+  list.forEach((s,i)=>{
+    const card=document.createElement("div"); card.className="subject-card";
+    card.innerHTML=`<div class="subj-num">${i+1}</div><div class="subj-info"><strong>${esc(s.name)}</strong><span>👨‍🏫 ${s.doctors} دكتور (اضغط للإضافة)</span></div>`;
+    card.querySelector("span").onclick=()=>{ const email=prompt("بريد الدكتور:"); if(email) act(()=>assignDoctor(s.id,email),"subjectsMsg","تم ربط الدكتور بالمادة."); };
+    const del=document.createElement("button"); del.type="button"; del.className="btn red btn-sm"; del.textContent="🗑️";
+    del.onclick=()=>{ if(confirm(`حذف مادة (${s.name})؟`)) act(()=>q(db.from("subjects").delete().eq("id",s.id)),"subjectsMsg","تم حذف المادة."); };
+    card.appendChild(del); wrap.appendChild(card);
+  });
+}
+async function assignDoctor(subjectId,email){
+  let uid=await q(db.rpc("member_id",{p_college:college.id,p_email:email}));
+  if(!uid){
+    await q(db.rpc("add_member",{p_college:college.id,p_email:email,p_role:"doctor",p_full_name:null}));
+    uid=await q(db.rpc("member_id",{p_college:college.id,p_email:email}));
+  }
+  await q(db.from("subject_doctors").upsert({subject_id:subjectId,college_id:college.id,user_id:uid}));
+}
+async function insertSubjects(names){
+  return q(db.from("subjects").insert(names.map(name=>({college_id:college.id,division_id:currentDivId,name}))).select());
+}
+$("addSubjectBtn").addEventListener("click",async()=>{
+  if(!getCurrentDiv()) return showMsg("subjectsMsg","err","أضف فرقة أولًا.");
+  const name=$("newSubjectName").value.trim(), email=$("newSubjectPass").value.trim();
+  if(!name) return showMsg("subjectsMsg","err","اكتب اسم المادة أولًا.");
+  if(await act(async()=>{ const [s]=await insertSubjects([name]); if(email) await assignDoctor(s.id,email); },"subjectsMsg",`تمت إضافة مادة (${name}).`)) $("newSubjectName").value="";
+});
+$("newSubjectName").addEventListener("keydown",e=>{ if(e.key==="Enter") $("addSubjectBtn").click(); });
+$("applySubCountBtn").addEventListener("click",async()=>{
+  if(!getCurrentDiv()) return showMsg("subjectsMsg","err","أضف فرقة أولًا.");
+  const n=Math.max(0,Math.min(50,parseInt($("setSubCountInput").value,10)||0)), list=loadSubjects();
+  if(n>list.length){ const names=[]; for(let i=list.length;i<n;i++) names.push(`مادة ${i+1}`); await act(()=>insertSubjects(names),"subjectsMsg","تم."); }
+  else if(n<list.length && confirm("هيتم حذف المواد الزائدة. متأكد؟")) await act(()=>q(db.from("subjects").delete().in("id",list.slice(n).map(s=>s.id))),"subjectsMsg","تم.");
+});
+$("rosterSearch").addEventListener("input",e=>{ searchQuery=e.target.value; renderDetectedSections(getDetectedSections(loadRoster()),loadRoster()); renderRosterTable(loadRoster()); });
+/* ================= FILE PARSING ================= */
+function loadScript(urls){
+  return new Promise((resolve, reject) => {
+    let i = 0;
+    const next = () => {
+      if(i >= urls.length){ reject(new Error("تعذر تحميل مكتبة قراءة الملفات.")); return; }
+      const s = document.createElement("script");
+      s.src = urls[i++]; s.async = true;
+      s.onload = resolve; s.onerror = next;
+      document.head.appendChild(s);
+    };
+    next();
+  });
+}
+async function ensureXLSX(){
+  if(typeof window.XLSX !== "undefined") return;
+  await loadScript([
+    "https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js",
+    "https://unpkg.com/xlsx@0.18.5/dist/xlsx.full.min.js"
+  ]);
+}
+async function ensurePDF(){
+  if(typeof window.pdfjsLib !== "undefined") return;
+  await loadScript([
+    "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js",
+    "https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js"
+  ]);
+}
+async function detectType(file){
+  const ext = String(file.name || "").toLowerCase().match(/\.(xlsx|xls|csv|pdf)$/i);
+  if(ext) return ext[1].toLowerCase();
+  const b = new Uint8Array(await file.slice(0,8).arrayBuffer());
+  if(b[0]===0x25 && b[1]===0x50 && b[2]===0x44 && b[3]===0x46) return "pdf";
+  if(b[0]===0x50 && b[1]===0x4B) return "xlsx";
+  if(b[0]===0xD0 && b[1]===0xCF) return "xls";
+  return "csv";
+}
+function rowsToRecords(rows){
+  if(!rows || rows.length < 2) throw new Error("الملف فارغ.");
+  const h = rows[0];
+  const find = aliases => {
+    const norm = aliases.map(normalizeHeader);
+    return h.findIndex(x => norm.includes(normalizeHeader(x)));
+  };
+  const ni = find(["الاسم","الاسم الرباعي","الاسم الرباعى","اسم الطالب","name","fullname"]);
+  const ii = find(["الرقم القومي","الرقم القومى","nationalid"]);
+  const si = find(["الشعبة","رقم الشعبة","section"]);
+  const ri = find(["المتسلسل","الرقم المسلسل","serial"]);
+  if([ni,ii,si,ri].some(x => x < 0)) throw new Error("تأكد من وجود الأعمدة: الاسم، الرقم القومي، الشعبة، المتسلسل.");
+  const out = [];
+  for(let i = 1; i < rows.length; i++){
+    const r = rows[i];
+    if(!r || r.every(v => String(v ?? "").trim() === "")) continue;
+    out.push({ name:r[ni], nationalId:r[ii], section:r[si], serial:r[ri] });
+  }
+  return out;
+}
+async function readSheet(file){
+  await ensureXLSX();
+  const wb = XLSX.read(await file.arrayBuffer(), { type:"array", raw:false, cellDates:false });
+  const rows = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { header:1, defval:"", raw:false, blankrows:false });
+  return rowsToRecords(rows);
+}
+async function readPDF(file){
+  await ensurePDF();
+  pdfjsLib.GlobalWorkerOptions.workerSrc = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+  const pdf = await pdfjsLib.getDocument({ data:new Uint8Array(await file.arrayBuffer()) }).promise;
+  const out = [], seen = new Set();
+  for(let p = 1; p <= pdf.numPages; p++){
+    const page = await pdf.getPage(p);
+    const content = await page.getTextContent();
+    const groups = [];
+    for(const item of content.items){
+      if(!item.str || !item.str.trim()) continue;
+      const y = item.transform[5];
+      let g = groups.find(x => Math.abs(x.y - y) <= 3);
+      if(!g){ g = { y, items:[] }; groups.push(g); }
+      g.items.push({ x:item.transform[4], text:item.str.trim() });
+    }
+    groups.sort((a,b) => b.y - a.y);
+    let ser = 0;
+    for(const g of groups){
+      g.items.sort((a,b) => b.x - a.x);
+      const line = g.items.map(i => i.text).join(" ").trim();
+      const norm = normalizeDigits(line);
+      const m = norm.match(/\d(?:[\s\u00a0]*\d){13}/);
+      if(!m) continue;
+      const nid = m[0].replace(/\s/g,"");
+      if(!/^\d{14}$/.test(nid) || seen.has(nid)) continue;
+      const name = norm.replace(/\d(?:[\s\u00a0]*\d){13}/," ").replace(/\b\d+\b/g," ").replace(/[|،;:ـ\-]/g," ").replace(/\s+/g," ").trim();
+      if(!name || name.length < 3) continue;
+      ser++;
+      seen.add(nid);
+      out.push({ name, nationalId:nid, section:String(p), serial:String(ser) });
+    }
+  }
+  return out;
+}
+function validateRecords(raw){
+  const valid = [], ids = new Set(), pos = new Set(), errs = [];
+  raw.forEach((rec, idx) => {
+    const row = idx + 1;
+    const name = String(rec.name ?? "").trim().replace(/\s+/g," ");
+    const nid = cleanCell(rec.nationalId);
+    const secStr = cleanCell(rec.section);
+    const serStr = cleanCell(rec.serial);
+    const sec = Number(secStr);
+    const ser = Number(serStr);
+    if(!name) errs.push(`سطر ${row}: الاسم فارغ.`);
+    else if(!/^\d{14}$/.test(nid)) errs.push(`سطر ${row}: الرقم القومي يجب أن يكون 14 رقمًا.`);
+    else if(!/^\d+$/.test(secStr) || sec < 1) errs.push(`سطر ${row}: رقم الشعبة غير صحيح.`);
+    else if(!/^\d+$/.test(serStr) || ser < 1) errs.push(`سطر ${row}: المتسلسل غير صحيح.`);
+    else if(ids.has(nid)) errs.push(`سطر ${row}: رقم قومي مكرر.`);
+    else if(pos.has(`${sec}-${ser}`)) errs.push(`سطر ${row}: متسلسل مكرر في نفس الشعبة.`);
+    else{
+      ids.add(nid);
+      pos.add(`${sec}-${ser}`);
+      valid.push({ name, nationalId:nid, section:sec, serial:ser });
+    }
+  });
+  if(errs.length) throw new Error(errs.slice(0,8).join("\n"));
+  if(!valid.length) throw new Error("لا توجد سجلات صالحة.");
+  return valid;
+}
+
+async function handleRosterFile(file){
+  if(!file) return;
+  if(!getCurrentDiv()){ showMsg("rosterMsg", "err", "أضف فرقة أولًا قبل رفع ملف الأسماء."); return; }
+  const targetDivId = currentDivId;
+  const targetTrack = currentTrack;
+  const dLbl = divLabel(divisions.find(d => d.id === targetDivId));
+  const tLbl = trackLabel(targetTrack);
+  try{
+    showMsg("rosterMsg", "info", `⏳ جارٍ فحص ملف (${tLbl}) — ${dLbl}...`);
+    const type = await detectType(file);
+    const raw = type === "pdf" ? await readPDF(file) : await readSheet(file);
+    const valid = validateRecords(raw, targetDivId, targetTrack);
+    const secs = getDetectedSections(valid);
+    if(!confirm(`حفظ (${valid.length}) من (${tLbl}) في (${dLbl}) ضمن (${secs.length}) شعبة وإرسالهم لصفحة الدكتور؟`)){
+      clearMsg("rosterMsg"); return;
+    }
+    await q(db.rpc("import_roster",{p_division:targetDivId,p_track:targetTrack,p_rows:valid}));
+    await reload();
+    if(currentDivId === targetDivId && currentTrack === targetTrack){
+      selectedSection = secs[0] ?? null;
+      refreshUI();
+      showMsg("rosterMsg", "ok", `تم حفظ ${valid.length} سجل وتحديد ${secs.length} شعبة لـ(${tLbl}) ${dLbl}، وأصبحت متاحة لصفحة الدكتور.`);
+    }
+  }catch(e){
+    if(currentDivId === targetDivId && currentTrack === targetTrack){
+      showMsg("rosterMsg", "err", errText(e));
+    }
+  }
+}
+
+$("rosterFileInput").addEventListener("change", async function(){
+  const f = this.files[0];
+  await handleRosterFile(f);
+  this.value = "";
+});
+
+const drop = $("uploadDropBox");
+["dragenter","dragover"].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.add("drag"); }));
+["dragleave","drop"].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.remove("drag"); }));
+drop.addEventListener("drop", e => { const f = e.dataTransfer && e.dataTransfer.files[0]; if(f) handleRosterFile(f); });
+
+
+$("clearRosterBtn").addEventListener("click",()=>{
+  if(!getCurrentDiv()||!confirm(`مسح سجل (${trackLabel()}) لـ${divLabel()}؟`)) return;
+  selectedSection=null;
+  act(()=>q(db.from("students").update({active:false}).eq("division_id",currentDivId).eq("track",currentTrack)),"rosterMsg","تم مسح السجل.");
+});
+$("trackBoysBtn").addEventListener("click",()=>switchContext(currentDivId,"students"));
+$("trackGirlsBtn").addEventListener("click",()=>switchContext(currentDivId,"girls"));
+$("lockBtn").addEventListener("click",signOut);
+authGate("🛡️ دخول المدير", async user => {
+  college=await loadCollege();
+  const m=await q(db.from("members").select("role").eq("college_id",college.id).eq("user_id",user.id).maybeSingle());
+  const adm=await q(db.from("platform_admins").select("user_id").eq("user_id",user.id));
+  if(!adm.length && (!m || m.role!=="director")) throw new Error("الحساب ده مش مدير الكلية.");
+  $("adminContent").hidden=false; await reload(); ensureXLSX().catch(()=>{});
+});
+
+</script>
+</body>
+</html>

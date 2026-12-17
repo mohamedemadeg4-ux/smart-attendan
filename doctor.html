@@ -1,0 +1,1440 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#101d36">
+<title>Smart Attendance | لوحة الدكتور والماسح الذكي</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+
+<style>
+:root{
+  --navy:#101d36;
+  --navy2:#1b2d4b;
+  --blue:#2563eb;
+  --blue2:#1d4ed8;
+  --blueSoft:#eff6ff;
+  --rose:#be185d;
+  --roseSoft:#fdf2f8;
+  --gold:#d6ad55;
+  --goldSoft:#fef9ec;
+  --bg:#f3f6fb;
+  --white:#fff;
+  --text:#1e293b;
+  --muted:#64748b;
+  --border:#e2e8f0;
+  --green:#059669;
+  --red:#dc2626;
+  --radius:18px;
+  --shadow:0 10px 30px rgba(15,23,42,.07);
+}
+
+*{
+  box-sizing:border-box;
+  margin:0;
+  padding:0;
+  font-family:'Cairo',sans-serif;
+  -webkit-tap-highlight-color:transparent;
+}
+
+body{
+  background:linear-gradient(135deg,#f4f7fc,#e8edf5);
+  color:var(--text);
+  min-height:100vh;
+  padding:20px 14px 40px;
+}
+
+body.girls{
+  background:linear-gradient(135deg,#fdf6fa,#f5e8f0);
+}
+
+button,input,select{font:inherit}
+button{touch-action:manipulation;cursor:pointer}
+[hidden]{display:none!important}
+
+/* ================= VIEW 1: DOCTOR DASHBOARD ================= */
+.dash-container{
+  max-width:850px;
+  margin:auto;
+  animation:fadeIn .35s ease;
+}
+
+.dash-header{
+  background:linear-gradient(135deg,#0f172a,#1e293b);
+  color:white;
+  padding:28px 24px;
+  border-radius:22px;
+  margin-bottom:20px;
+  box-shadow:0 12px 30px rgba(15,23,42,.16);
+  position:relative;
+  overflow:hidden;
+}
+
+.dash-header:before{
+  content:"";
+  position:absolute;
+  width:200px;
+  height:200px;
+  border-radius:50%;
+  background:rgba(37,99,235,.13);
+  top:-100px;
+  left:-50px;
+}
+
+body.girls .dash-header:before{
+  background:rgba(190,24,93,.18);
+}
+
+.header-content{position:relative;z-index:1}
+
+.tag{
+  color:#93c5fd;
+  font-size:11px;
+  font-weight:900;
+  letter-spacing:1px;
+  margin-bottom:8px;
+}
+
+.dash-header h1{font-size:25px;font-weight:900;margin-bottom:8px}
+.dash-header p{font-size:13px;line-height:2;color:#cbd5e1}
+
+/* شريط اختيار الفرقة الدراسية والفئة */
+.year-bar{
+  background:white;
+  border:1px solid var(--border);
+  border-radius:var(--radius);
+  padding:16px 18px;
+  box-shadow:var(--shadow);
+  margin-bottom:16px;
+}
+
+.year-bar-top{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+  flex-wrap:wrap;
+  margin-bottom:12px;
+}
+
+.year-bar-top strong{
+  font-size:14px;
+  font-weight:900;
+  color:var(--navy);
+}
+
+.year-meta{
+  display:flex;
+  align-items:center;
+  gap:8px;
+  flex-wrap:wrap;
+  font-size:11.5px;
+  font-weight:800;
+  color:var(--muted);
+}
+
+.year-controls-row{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+  flex-wrap:wrap;
+}
+
+.year-pills{
+  display:flex;
+  gap:8px;
+  flex-wrap:wrap;
+  flex:1;
+}
+
+.year-pill{
+  border:1.5px solid var(--border);
+  background:#f8fafc;
+  color:var(--navy);
+  padding:8px 14px;
+  border-radius:12px;
+  font-size:12px;
+  font-weight:800;
+  transition:.18s;
+}
+
+.year-pill:hover{
+  border-color:var(--blue);
+  background:var(--blueSoft);
+}
+
+.year-pill.active{
+  background:var(--navy);
+  color:#fff;
+  border-color:var(--navy);
+  box-shadow:0 4px 12px rgba(16,29,54,.18);
+}
+
+.track-switch{
+  display:flex;
+  background:#e6ecf5;
+  padding:4px;
+  border-radius:14px;
+  gap:4px;
+}
+
+.track-btn{
+  border:0;
+  background:transparent;
+  padding:8px 15px;
+  border-radius:11px;
+  font-size:12px;
+  font-weight:900;
+  color:var(--muted);
+  transition:.2s;
+  white-space:nowrap;
+}
+
+.track-btn.students.active{
+  background:#fff;
+  color:#1d4ed8;
+  box-shadow:0 4px 12px rgba(37,99,235,.2);
+}
+
+.track-btn.girls.active{
+  background:#fff;
+  color:var(--rose);
+  box-shadow:0 4px 12px rgba(190,24,93,.2);
+}
+
+.section-head-row{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+  flex-wrap:wrap;
+  margin:22px 0 14px;
+}
+
+.section-title{
+  font-size:19px;
+  font-weight:900;
+  color:var(--navy);
+  margin:0;
+}
+
+.subjects{
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:14px;
+}
+
+.subject{
+  background:white;
+  border:1px solid var(--border);
+  border-radius:var(--radius);
+  padding:18px 17px;
+  text-align:right;
+  box-shadow:var(--shadow);
+  transition:.2s;
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+  align-items:stretch;
+  width:100%;
+  position:relative;
+}
+
+.subject:hover{border-color:var(--blue)}
+body.girls .subject:hover{border-color:var(--rose)}
+
+.subject-main{
+  cursor:pointer;
+  text-align:right;
+  background:transparent;
+  border:0;
+  width:100%;
+}
+
+.subject-top{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:8px;
+  margin-bottom:10px;
+}
+
+.number{
+  width:40px;
+  height:40px;
+  background:var(--blueSoft);
+  color:var(--blue);
+  display:grid;
+  place-items:center;
+  border-radius:12px;
+  font-weight:900;
+  font-size:16px;
+}
+
+body.girls .number{
+  background:var(--roseSoft);
+  color:var(--rose);
+}
+
+.subject h3{
+  font-size:15px;
+  font-weight:900;
+  color:var(--navy);
+  line-height:1.65;
+}
+
+.subject p{
+  font-size:11px;
+  color:var(--muted);
+  margin-top:4px;
+}
+
+.empty-state{
+  grid-column:1 / -1;
+  background:#fff;
+  border:1.5px dashed #cbd5e1;
+  border-radius:20px;
+  padding:32px 18px;
+  text-align:center;
+  box-shadow:var(--shadow);
+}
+.empty-state h3{font-size:16px;font-weight:900;color:var(--navy);margin-bottom:6px}
+.empty-state p{font-size:12.5px;color:var(--muted);line-height:1.8}
+
+.footer{
+  text-align:center;
+  color:var(--muted);
+  font-size:12px;
+  margin:32px 0 10px;
+}
+
+.field{
+  width:100%;
+  padding:14px;
+  border:1.5px solid var(--border);
+  border-radius:12px;
+  outline:none;
+  text-align:center;
+  font-size:16px;
+  background:#f8fafc;
+}
+
+.field:focus{
+  border-color:var(--blue);
+  background:white;
+}
+
+.error{
+  display:none;
+  background:#fef2f2;
+  color:var(--red);
+  border:1px solid #fecaca;
+  padding:10px;
+  border-radius:10px;
+  font-size:12px;
+  font-weight:800;
+  margin-top:10px;
+  white-space:pre-line;
+  line-height:1.9;
+}
+
+/* ================= VIEW 2: SCANNER & ATTENDANCE ================= */
+.scanner-container{
+  width:100%;
+  max-width:680px;
+  margin:auto;
+  animation:fadeIn .35s ease;
+}
+
+@keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+
+.back-bar{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  margin-bottom:12px;
+  gap:10px;
+  flex-wrap:wrap;
+}
+
+.header,.panel,.stat{
+  background:var(--white);
+  border:1px solid var(--border);
+  border-radius:var(--radius);
+  box-shadow:var(--shadow);
+  margin-bottom:16px;
+}
+
+.header{
+  padding:24px 18px;
+  text-align:center;
+  color:white;
+  background:radial-gradient(circle at 90% 0%,rgba(214,173,85,.2),transparent 35%),linear-gradient(135deg,#101d36,#243b60);
+  border:1px solid rgba(214,173,85,.35);
+  position:relative;
+  overflow:hidden;
+}
+
+body.girls .header{
+  background:radial-gradient(circle at 90% 0%,rgba(214,173,85,.2),transparent 35%),linear-gradient(135deg,#2b1224,#581c46);
+}
+
+.header h2{font-size:22px;font-weight:900;color:white;margin-bottom:5px}
+.header p{font-size:13px;color:#cbd5e1;font-weight:700}
+.header .gold-line{width:65px;height:3px;background:var(--gold);border-radius:10px;margin:13px auto 0}
+
+.scanner{
+  position:relative;
+  background:#080f1d;
+  border-radius:18px;
+  overflow:hidden;
+  margin-bottom:13px;
+  border:2px solid #263854;
+  box-shadow:0 14px 32px rgba(15,23,42,.2);
+}
+
+#reader{
+  position:relative;
+  width:100%;
+  height:380px!important;
+  min-height:380px!important;
+  max-height:380px!important;
+  overflow:hidden;
+  --qr-size:240px;
+}
+
+#reader video{width:100%!important;height:100%!important;object-fit:cover!important;display:block}
+#reader::after{
+  content:"";
+  position:absolute;
+  width:var(--qr-size);
+  height:var(--qr-size);
+  max-width:calc(100% - 12px);
+  max-height:calc(100% - 12px);
+  top:50%;
+  left:50%;
+  transform:translate(-50%,-50%);
+  border:3px dashed #facc15;
+  border-radius:15px;
+  box-shadow:0 0 0 9999px rgba(5,12,25,.34);
+  pointer-events:none;
+  z-index:20;
+}
+
+.scanner.scan-error{animation:redFlash .2s ease-in-out 4;border-color:#ef4444}
+.scanner.scan-error #reader::after{border-color:#ff3333;box-shadow:0 0 0 9999px rgba(100,0,0,.4),0 0 30px 8px rgba(239,68,68,.8)}
+@keyframes redFlash{0%,100%{box-shadow:0 0 0 0 rgba(239,68,68,0);border-color:#263854}50%{box-shadow:0 0 28px 9px rgba(239,68,68,.9);border-color:#ef4444}}
+
+.sound{
+  position:absolute;
+  top:13px;
+  right:13px;
+  z-index:30;
+  width:43px;
+  height:43px;
+  border:1px solid rgba(255,255,255,.25);
+  border-radius:50%;
+  background:rgba(15,23,42,.88);
+  color:white;
+  font-size:20px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+}
+
+.control-title{text-align:center;font-size:13px;font-weight:900;color:var(--navy);margin:15px 0 8px}
+.qr-size-controls{display:flex;align-items:center;justify-content:center;gap:18px;padding:11px;margin-bottom:12px;background:white;border:1px solid var(--border);border-radius:14px;box-shadow:var(--shadow)}
+.qr-size-controls button{width:43px;height:40px;border:0;border-radius:11px;background:var(--navy);color:white;font-size:24px;font-weight:900}
+.qr-size-controls span{min-width:135px;text-align:center;color:var(--navy);font-size:13px;font-weight:900}
+
+.camera-info{text-align:center;background:#edf2f8;padding:10px;border-radius:12px;margin-bottom:12px;font-size:12px;color:var(--navy);font-weight:800;border:1px solid var(--border)}
+.status{background:var(--blueSoft);border:1px solid #bfdbfe;padding:13px;border-radius:13px;text-align:center;font-size:13px;color:#1e40af;margin-bottom:14px;font-weight:800;line-height:1.8;transition:.2s}
+
+.buttons{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:18px}
+.btn{border:0;padding:12px 14px;border-radius:12px;font-size:13px;font-weight:900;display:inline-flex;align-items:center;justify-content:center;gap:7px;transition:transform .15s,filter .15s}
+.btn:active{transform:scale(.97)}.btn:disabled{opacity:.55;cursor:not-allowed}
+.blue{background:var(--blue);color:white}.blue:hover{background:var(--blue2)}
+.green{background:var(--green);color:white}.red{background:var(--red);color:white}
+.dark{background:var(--navy);color:white}.gold{background:var(--gold);color:#172033}
+.gray{background:#e8edf4;color:var(--navy);border:1px solid var(--border)}.full{width:100%}
+.mt-14{margin-top:14px}
+
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:17px}
+.stat{text-align:center;padding:16px 8px;border-top:3px solid var(--gold)}
+.stat small{display:block;color:var(--muted);font-size:12px;font-weight:800;margin-bottom:5px}
+.stat strong{font-size:25px;color:var(--navy);font-weight:900}
+
+.panel{padding:18px}.panel h3{font-size:16px;margin-bottom:13px;color:var(--navy);font-weight:900}
+.panel h3::after{content:"";display:block;width:38px;height:3px;background:var(--gold);border-radius:5px;margin-top:7px}
+
+.table-wrap{overflow:auto;max-height:330px;border-radius:12px;border:1px solid var(--border)}
+table{width:100%;border-collapse:collapse;text-align:center;font-size:12px;white-space:nowrap}
+th,td{border:1px solid var(--border);padding:10px 8px}
+th{background:#edf2f8;color:var(--navy);font-weight:900;position:sticky;top:0;z-index:2}
+td{font-weight:700}.present{color:#047857;background:#d1fae5;font-weight:900}
+.absent{color:#b91c1c;background:#fee2e2;font-weight:900}
+.toggle-status-cell{cursor:pointer;user-select:none}
+.toggle-status-cell:hover{filter:brightness(.96)}
+.scan-time-tag{display:inline-block;margin-right:6px;padding:1px 6px;border-radius:6px;background:#e2e8f0;color:#0f172a;font-size:10px;font-weight:800}
+
+.note{font-size:12px;color:var(--muted);margin-top:11px;text-align:center;line-height:1.9}
+
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(9,18,35,.72);backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px);z-index:9999;justify-content:center;align-items:center;padding:12px}
+.modal{background:white;width:100%;max-width:480px;padding:22px 20px;border-radius:20px;max-height:92vh;overflow:auto;border:1px solid #dbe3ef;box-shadow:0 22px 60px rgba(0,0,0,.25)}
+.modal h2,.modal h3{color:var(--navy);margin-bottom:8px;font-size:19px;font-weight:900}
+.modal-description{font-size:12px;line-height:1.9;color:var(--muted);margin-bottom:14px}
+
+#sheetsEditorOverlay{display:none;position:fixed;inset:0;background:#e2e8f0;z-index:10000;overflow-y:auto;overflow-x:hidden;padding-top:50px;padding-bottom:18px}
+.editor-topbar{position:fixed;top:0;left:0;right:0;height:48px;background:var(--navy);color:white;display:flex;align-items:center;justify-content:space-between;padding:0 8px;gap:6px;z-index:10001;box-shadow:0 3px 12px rgba(0,0,0,.25)}
+.editor-topbar select{flex:1;max-width:190px;padding:5px 8px;border-radius:8px;border:1px solid rgba(255,255,255,.25);background:#1e293b;color:white;font-size:11px;font-weight:800;outline:none}
+.topbar-actions{display:flex;align-items:center;gap:6px}
+.editor-topbar .btn{padding:5px 10px;font-size:11px;border-radius:8px;white-space:nowrap}
+
+#activeStudentNoteBadge{display:none;position:fixed;z-index:10005;background:rgba(16,29,54,.72);backdrop-filter:blur(5px);color:#fef08a;border:1px solid rgba(250,204,21,.45);padding:4px 8px 4px 6px;border-radius:10px;font-size:10px;font-weight:800;max-width:76vw;align-items:center;gap:6px;box-shadow:0 6px 16px rgba(0,0,0,.2);touch-action:none;cursor:grab;user-select:none}
+#activeStudentNoteBadge:active{cursor:grabbing}
+#activeStudentNoteBadge .badge-text{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#activeStudentNoteBadge .badge-close{border:0;background:rgba(220,38,38,.78);color:#fff;width:16px;height:16px;border-radius:50%;font-size:10px;line-height:1;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0}
+
+#printableSheet{display:none;width:100%;padding:2px}
+.section-page{background:white;border-radius:8px;padding:2px 2px 3px;margin-bottom:8px;box-shadow:0 4px 14px rgba(0,0,0,.1);width:100%}
+.print-heading{text-align:center;line-height:1.08;margin-bottom:1px}
+.print-heading h2{font-size:11.5px;font-weight:900;color:var(--navy);margin:0}
+.print-heading h3{font-size:8px;font-weight:800;color:#1e293b;margin:0}
+.print-heading p{font-size:7px;font-weight:700;color:#64748b;margin:0}
+
+.section-bulk-note{display:flex;align-items:center;gap:4px;background:#fefce8;border:1px solid #facc15;padding:1px 4px;border-radius:4px;margin-bottom:1px}
+.section-bulk-note label{font-size:7px;font-weight:900;color:#854d0e;white-space:nowrap}
+.section-bulk-note input{flex:1;min-width:0;padding:0 4px;border:1px solid #eab308;border-radius:3px;font-size:7px;font-weight:800;background:white;color:#0f172a;outline:none}
+
+.section-table{width:100%;table-layout:fixed;border-collapse:collapse;font-size:5px;text-align:center}
+.section-table th,.section-table td{border:1px solid #94a3b8;padding:1px .4px;line-height:1.15;overflow:hidden;text-overflow:clip;white-space:nowrap}
+.section-table th{background:#e9eef7;color:#0f172a;font-weight:900}
+.student-row.present-row td{background:#ecfdf5;color:#064e3b;font-weight:800}
+.section-table .full-name-cell,.section-table .full-id-cell{font-size:4.6px;letter-spacing:-.15px;font-weight:800}
+.section-table .full-id-cell{font-variant-numeric:tabular-nums}
+.section-table .arrival-unified-cell{background:#f8fafc;color:#64748b;font-weight:800;font-size:4.8px}
+.section-table .arrival-unified-cell.is-present{background:linear-gradient(90deg,rgba(16,185,129,.18),rgba(37,99,235,.14),rgba(16,185,129,.18))!important;color:#065f46!important;font-weight:900!important}
+.arrival-pill{display:inline-flex;align-items:center;justify-content:center;gap:2px;padding:0 4px;border-radius:999px;background:rgba(255,255,255,.85);border:0.5px solid rgba(5,150,105,.5);color:#064e3b;font-weight:900;font-size:4.6px;letter-spacing:-.15px}
+.cell-note-input{width:100%;border:0;background:transparent;text-align:center;font-size:4.7px;font-weight:800;color:#0f172a;padding:0;outline:none}
+.cell-note-input::placeholder{color:#94a3b8;font-size:4.5px}
+.cell-note-input:focus{background:rgba(254,240,138,.75)}
+
+@media print{
+ html,body{display:block!important;margin:0!important;padding:0!important;background:#fff!important;width:100%!important;min-height:0!important;-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}
+ body>*{display:none!important}
+ #sheetsEditorOverlay{display:block!important;position:static!important;background:#fff!important;padding:0!important;margin:0!important;overflow:visible!important}
+ .editor-topbar,.section-bulk-note,#activeStudentNoteBadge{display:none!important}
+ #printableSheet{display:block!important;width:100%!important;padding:0!important;margin:0!important}
+ .section-page{display:flex!important;flex-direction:column!important;justify-content:space-between!important;width:100%!important;overflow:hidden!important;border-radius:0!important;box-shadow:none!important;border:1px solid #cbd5e1!important;padding:2mm 2.5mm!important;margin:0!important;background:#fff!important;page-break-after:always!important;break-after:page!important}
+ .section-page:last-child{page-break-after:auto!important;break-after:auto!important}
+ .print-heading{text-align:center!important;line-height:1.18!important;margin-bottom:1.5mm!important}
+ .print-heading h2{font-size:13pt!important;font-weight:900!important;color:#101d36!important;margin:0!important}
+ .print-heading h3{font-size:8.5pt!important;font-weight:800!important;color:#1e293b!important;margin:.5mm 0 0!important}
+ .print-heading p{font-size:7.5pt!important;font-weight:700!important;color:#475569!important;margin:.5mm 0 0!important}
+ .section-table{width:100%!important;flex:1!important;table-layout:fixed!important;border-collapse:collapse!important;font-size:6pt!important}
+ .section-table th,.section-table td{border:.6pt solid #94a3b8!important;padding:0 1px!important;line-height:1.1!important;overflow:hidden!important;text-overflow:clip!important;white-space:nowrap!important}
+ .section-table th{background:#e9eef7!important;color:#101d36!important;font-weight:900!important;height:4.2mm!important}
+ .section-table tbody tr:nth-child(even) td{background:#f8fafc!important}
+ .student-row.present-row td{background:#ecfdf5!important;color:#064e3b!important}
+ .section-table .full-name-cell,.section-table .full-id-cell{font-size:5.7pt!important;letter-spacing:0!important}
+ .section-table .arrival-unified-cell.is-present{background:#d1fae5!important;color:#065f46!important;font-size:5.6pt!important}
+ .arrival-pill{background:#fff!important;border-color:#059669!important;font-size:5.5pt!important}
+ .section-table .present{background:#d1fae5!important;color:#047857!important;font-weight:900!important}
+ .section-table .absent{background:#fee2e2!important;color:#b91c1c!important;font-weight:900!important}
+ .cell-note-input{border:0!important;background:transparent!important;font-size:5.8pt!important;font-weight:800!important;color:#0f172a!important;padding:0!important;width:100%!important}
+ .cell-note-input::placeholder{color:transparent!important}
+}
+
+@media(max-width:600px){
+ .track-switch{width:100%}
+ .track-btn{flex:1}
+}
+
+@media(max-width:500px){
+ .subjects{grid-template-columns:1fr}
+ .dash-header h1{font-size:22px}
+}
+
+@media(max-width:430px){
+ body{padding:12px 9px 25px}
+ .buttons{grid-template-columns:1fr}
+ .stats{gap:6px}.stat{padding:12px 3px}
+ .stat strong{font-size:21px}.stat small{font-size:10px}
+ .header h2{font-size:20px}#reader{height:380px!important}
+ .modal{padding:17px}
+}
+</style>
+<style id="dynamicPdfPrintStyle"></style>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+</head>
+
+<body>
+
+<!-- ================= VIEW 1: لوحة تحكم الدكتور ================= -->
+<div id="dashboardView" class="dash-container">
+
+  <header class="dash-header">
+    <div class="header-content">
+      <div class="tag">SMART ATTENDANCE SYSTEM</div>
+      <h1>لوحة تحكم الدكتور</h1>
+      <p id="dashboardSubtitle">
+        الفرق والمواد يديرها المدير. اختر الفرقة والفئة وحدد المادة لبدء تسجيل الحضور.
+      </p>
+    </div>
+  </header>
+
+  <div class="year-bar">
+    <div class="year-bar-top">
+      <strong>🎓 الفرقة الدراسية</strong>
+      <div class="year-meta">
+        <span id="currentYearBadge" style="color:var(--blue)">لا توجد فرقة</span>
+        <span>•</span>
+        <span id="currentTrackBadge" style="font-weight:900">بنين</span>
+        <span>•</span>
+        <span id="yearStudentsCountBadge">0 مسجل</span>
+      </div>
+    </div>
+
+    <div class="year-controls-row">
+      <div class="year-pills" id="yearPills"></div>
+      <div class="track-switch">
+        <button type="button" class="track-btn students active" id="trackBoysBtn">🎓 بنين</button>
+        <button type="button" class="track-btn girls" id="trackGirlsBtn">🌸 بنات</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="section-head-row">
+    <h2 class="section-title" id="subjectsSectionTitle">المواد الدراسية</h2>
+  </div>
+
+  <div class="subjects" id="subjectsGrid"></div>
+
+  <div class="footer">
+    Smart Attendance © 2026 - نظام الحضور الذكي<br><button type="button" class="btn gray" onclick="signOut()">تسجيل الخروج</button>
+  </div>
+
+</div>
+
+<!-- ================= VIEW 2: صفحة الماسح الضوئي والكشوف ================= -->
+<div id="scannerView" class="scanner-container" hidden>
+
+  <div class="back-bar">
+    <button type="button" class="btn gray" onclick="returnToDashboard()">⬅ تغيير الفرقة أو الفئة أو المادة</button>
+    <span id="scannerScopeBadge" style="font-size:11.5px;font-weight:900;color:var(--navy)">—</span>
+  </div>
+
+  <div class="header">
+    <h2 id="subjectTitle">المادة الدراسية</h2>
+    <p id="scannerSubtitle">نظام الحضور الذكي</p>
+    <div class="gold-line"></div>
+  </div>
+
+  <div class="scanner" id="scannerBox">
+    <button class="sound" onclick="toggleSound()" id="soundButton" title="تشغيل أو كتم الصوت">♫</button>
+    <div id="reader"></div>
+  </div>
+
+  <div class="camera-info">محاضرة رقم <select id="lectureNo" style="font-weight:900"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option></select> — النهارده</div>
+  <div class="control-title">التحكم في حجم مربع المسح الداخلي QR</div>
+  <div class="qr-size-controls">
+    <button type="button" onclick="changeQRBoxSize(-20)">−</button>
+    <span id="qrBoxSizeLabel">240 × 240 px</span>
+    <button type="button" onclick="changeQRBoxSize(20)">+</button>
+  </div>
+
+  <div class="camera-info" id="cameraLabel">الكاميرا متوقفة</div>
+  <div class="status" id="scanStatus">جارٍ تجهيز النظام...</div>
+
+  <div class="buttons">
+    <button class="btn green full" id="cameraToggle" onclick="toggleCamera()">📷 تشغيل الكاميرا</button>
+    <button class="btn dark full" onclick="switchCamera()">🔄 تبديل الأمامية / الخلفية</button>
+  </div>
+
+  <div class="stats">
+    <div class="stat"><small id="totalStatLabel">إجمالي البنين</small><strong id="totalCount">0</strong></div>
+    <div class="stat"><small>الحاضرون</small><strong id="presentCount">0</strong></div>
+    <div class="stat"><small>الغائبون</small><strong id="absentCount">0</strong></div>
+  </div>
+
+  <div class="panel">
+    <h3>آخر المسجلين للحضور (اضغط على الحالة لتغييرها)</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>المتسلسل</th><th>الاسم</th><th>الشعبة</th><th>الحاضر</th><th>الغياب</th></tr></thead>
+        <tbody id="liveTableBody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="panel">
+    <h3>كشوف الحضور والغياب</h3>
+    <button class="btn gold full" onclick="openSheetsEditor()">📝 فتح كشوف الشعب للملاحظات والطباعة</button>
+    <p class="note">يتم تطبيق إعدادات الكشف والطباعة الخاصة بالكلية تلقائيًا مع الملاحظات وطباعة PDF.</p>
+  </div>
+
+</div>
+
+<!-- ================= MODALS ================= -->
+<div id="sheetsEditorOverlay">
+  <div class="editor-topbar">
+    <select id="jumpSectionSelect" onchange="jumpToSection(this.value)"></select>
+    <div class="topbar-actions">
+      <button type="button" class="btn gold" onclick="triggerPrintPDF()">🖨️ PDF</button>
+      <button type="button" class="btn red" onclick="closeSheetsEditor()">✕</button>
+    </div>
+  </div>
+  <div id="activeStudentNoteBadge">
+    <span class="badge-text" id="activeStudentNoteText"></span>
+    <button type="button" class="badge-close" id="closeStudentNoteBadgeBtn" title="إغلاق">✕</button>
+  </div>
+  <div id="printableSheet"></div>
+</div>
+
+<script>
+"use strict";
+const SB_URL = "https://vcthmupiuzaligianiyq.supabase.co";
+const SB_KEY = "sb_publishable_qYkNFfJ2dgsLaq7s7OoD6A_FsFWqUUX";
+const db = window.supabase.createClient(SB_URL, SB_KEY);
+async function q(p){ const {data,error} = await p; if(error) throw error; return data; }
+function errText(e){
+  const m = String((e && e.message) || e);
+  if(/Invalid login/i.test(m)) return "البريد أو كلمة المرور غير صحيحة.";
+  if(/not confirmed/i.test(m)) return "فعّل الحساب من رسالة البريد أولًا.";
+  if(/already registered/i.test(m)) return "هذا البريد مسجل بالفعل.";
+  if(/foreign key/i.test(m)) return "لا يمكن الحذف: فيه محاضرات أو حضور مسجل عليه.";
+  if(/duplicate key/i.test(m)) return "البيانات دي مسجلة قبل كده (اسم أو رقم مكرر).";
+  if(/Failed to fetch/i.test(m)) return "تعذر الاتصال. راجع الإنترنت وحاول تاني.";
+  return m;
+}
+function esc(v){ return String(v ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
+const COLLEGE_CODE = String(new URLSearchParams(location.search).get("college") || "").trim().toUpperCase();
+
+/* ---------- تسجيل الدخول ---------- */
+function authGate(title, onUser){
+  const box = document.createElement("div");
+  box.style.cssText = "position:fixed;inset:0;z-index:20000;background:#0b1530;display:flex;align-items:center;justify-content:center;padding:18px;overflow:auto";
+  box.innerHTML = `<div style="background:#fff;border-radius:24px;padding:26px 20px;width:100%;max-width:380px;text-align:center">
+    <h2 style="color:#101d36;font-size:20px;margin-bottom:14px">${title}</h2>
+    <input id="gEmail" type="email" dir="ltr" placeholder="البريد الإلكتروني" autocomplete="email">
+    <input id="gPass" type="password" dir="ltr" placeholder="كلمة المرور" autocomplete="current-password">
+    <div id="gMsg" style="color:#dc2626;font-size:12px;font-weight:800;min-height:22px;margin:6px 0"></div>
+    <button type="button" id="gIn">دخول</button>
+    <button type="button" id="gUp">إنشاء حساب جديد</button></div>`;
+  box.querySelectorAll("input").forEach(i => i.style.cssText = "width:100%;padding:12px;margin-bottom:8px;border:1.5px solid #e2e8f0;border-radius:12px;text-align:center");
+  box.querySelectorAll("button").forEach((b,i) => b.style.cssText = "width:100%;padding:12px;margin-top:8px;border:0;border-radius:12px;font-weight:900;" + (i ? "background:#eef2f7;color:#101d36" : "background:#2563eb;color:#fff"));
+  document.body.appendChild(box);
+  const g = id => box.querySelector("#"+id);
+  const fail = e => g("gMsg").textContent = errText(e);
+  async function enter(user){
+    try{ await onUser(user); box.remove(); }
+    catch(e){ await db.auth.signOut(); fail(e); }
+  }
+  g("gIn").onclick = async () => {
+    const {data,error} = await db.auth.signInWithPassword({email:g("gEmail").value.trim(), password:g("gPass").value});
+    if(error) return fail(error);
+    enter(data.user);
+  };
+  g("gUp").onclick = async () => {
+    const {data,error} = await db.auth.signUp({email:g("gEmail").value.trim(), password:g("gPass").value});
+    if(error) return fail(error);
+    if(data.session) return enter(data.user);
+    fail("تم إنشاء الحساب. افتح رسالة التفعيل في بريدك ثم اضغط دخول.");
+  };
+  g("gPass").addEventListener("keydown", e => { if(e.key === "Enter") g("gIn").click(); });
+  db.auth.getSession().then(({data}) => { if(data.session) enter(data.session.user); });
+}
+async function signOut(){ await db.auth.signOut(); location.reload(); }
+async function loadCollege(){
+  if(!COLLEGE_CODE) throw new Error("افتح الصفحة من رابط الكلية (لازم يكون فيه ?college=الكود).");
+  const c = await q(db.from("colleges").select("*").eq("code", COLLEGE_CODE).maybeSingle());
+  if(!c || c.status !== "approved") throw new Error("حسابك مش مضاف للكلية دي، أو الكلية لسه متعتمدتش.");
+  return c;
+}
+
+const DEFAULT_PDF_CONFIG={rowsCount:50,orientation:"landscape",paperSize:"A4",widthMm:0,heightMm:0,rowHeightMm:3.15,nameColPct:23};
+const PAPER_DIMS_MM={A4:{w:210,h:297},A3:{w:297,h:420},Letter:{w:215.9,h:279.4}};
+const $ = id => document.getElementById(id);
+let college=null, pdfConfig={...DEFAULT_PDF_CONFIG};
+let divisions=[], currentDivId="", currentTrack="students", subjectName="المادة الدراسية", subjectId="", lectureId="";
+let students=[], records={1:{}}, scanTimes={}, notesData={students:{},sections:{}}, poll=null;
+let cameraStream=null, videoElement=null, detector=null, scanFrameId=null, scanning=false, starting=false, facing="environment", soundOn=true, audio=null;
+let qrBoxSize=240, scanLocked=false, lastScannedCode="", lastScannedAt=0, lastError=0, lastMultiNoticeAt=0, errorFlashTimer=null;
+function getPdfConfig(){ return pdfConfig; }
+function formatArrivalSentence(t){ return t ? `تم الحضور الساعه ${t}` : "تم الحضور"; }
+function applyDynamicPdfStyle(){
+  const cfg = getPdfConfig();
+  const base = PAPER_DIMS_MM[cfg.paperSize] || PAPER_DIMS_MM.A4;
+  let w = cfg.orientation === "landscape" ? Math.max(base.w, base.h) : Math.min(base.w, base.h);
+  let h = cfg.orientation === "landscape" ? Math.min(base.w, base.h) : Math.max(base.w, base.h);
+  if(cfg.widthMm > 0) w = cfg.widthMm;
+  if(cfg.heightMm > 0) h = cfg.heightMm;
+
+  const styleEl = $("dynamicPdfPrintStyle");
+  if(!styleEl) return;
+  styleEl.textContent = `
+    @media print {
+      @page { size: ${w}mm ${h}mm; margin: 5mm; }
+      .section-table th:nth-child(2), .section-table td:nth-child(2) { width: ${cfg.nameColPct}% !important; }
+      .section-table tbody tr { height: ${cfg.rowHeightMm}mm !important; }
+    }
+  `;
+}
+
+function getCurrentDivision(){
+  return divisions.find(d => d.id === currentDivId) || null;
+}
+
+function getDivLabel(div = getCurrentDivision()){
+  return div ? div.name : "لا توجد فرقة";
+}
+
+function getTrackLabel(tr = currentTrack){
+  return tr === "girls" ? "بنات" : "بنين";
+}
+
+function applyTrackVisuals(){
+  const isGirls = currentTrack === "girls";
+  document.body.classList.toggle("girls", isGirls);
+  $("trackBoysBtn").classList.toggle("active", !isGirls);
+  $("trackGirlsBtn").classList.toggle("active", isGirls);
+  $("currentTrackBadge").textContent = getTrackLabel();
+  $("currentTrackBadge").style.color = isGirls ? "var(--rose)" : "var(--blue)";
+  $("totalStatLabel").textContent = isGirls ? "إجمالي البنات" : "إجمالي البنين";
+}
+
+function renderYearPills(){
+  const wrap = $("yearPills");
+  wrap.replaceChildren();
+  if(!divisions.length){
+    const span = document.createElement("span");
+    span.style.cssText = "font-size:12px;color:var(--muted);font-weight:700";
+    span.textContent = "لم يضف المدير أي فرق بعد.";
+    wrap.appendChild(span);
+    return;
+  }
+  divisions.forEach(div => {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "year-pill" + (div.id === currentDivId ? " active" : "");
+    btn.textContent = div.name;
+    btn.addEventListener("click", () => selectDivision(div.id));
+    wrap.appendChild(btn);
+  });
+}
+
+function updateDashboardHeadings(){
+  const div = getCurrentDivision();
+  const trackText = getTrackLabel();
+  $("currentYearBadge").textContent = div ? div.name : "لا توجد فرقة";
+  $("subjectsSectionTitle").textContent = div
+    ? `المواد الدراسية — ${div.name} (${trackText})`
+    : "المواد الدراسية";
+}
+
+
+function updateDivCountBadge(){
+  const div=getCurrentDivision();
+  $("yearStudentsCountBadge").textContent=(div?div.counts[currentTrack]:0)+" ("+getTrackLabel()+")";
+}
+function redraw(){ applyTrackVisuals(); updateDashboardHeadings(); updateDivCountBadge(); renderYearPills(); renderSubjects(); }
+function selectDivision(id){ currentDivId=id; redraw(); }
+function selectTrack(t){ currentTrack=t==="girls"?"girls":"students"; redraw(); }
+function renderSubjects(){
+  const grid=$("subjectsGrid"); grid.replaceChildren();
+  const div=getCurrentDivision();
+  if(!div||!div.subjects.length){ grid.innerHTML=`<div class="empty-state"><h3>لا توجد مواد متاحة ليك</h3><p>اطلب من المدير يربط بريدك بالمادة.</p></div>`; return; }
+  div.subjects.forEach((s,i)=>{
+    const card=document.createElement("div"); card.className="subject";
+    card.innerHTML=`<button type="button" class="subject-main"><div class="subject-top"><div class="number">${i+1}</div></div><h3>${esc(s.name)}</h3><p>${esc(div.name)} • ${getTrackLabel()} — اضغط للدخول</p></button>`;
+    card.querySelector("button").onclick=()=>enterSubject(s);
+    grid.appendChild(card);
+  });
+}
+async function loadData(){
+  const divs=await q(db.from("divisions").select("*").eq("college_id",college.id).order("sort_order").order("name"));
+  let subs=await q(db.from("subjects").select("*").eq("college_id",college.id).order("name"));
+  const {data:{user}}=await db.auth.getUser();
+  const me=await q(db.from("members").select("role").eq("college_id",college.id).eq("user_id",user.id).maybeSingle());
+  if(me && me.role==="doctor"){
+    const mine=await q(db.from("subject_doctors").select("subject_id").eq("user_id",user.id));
+    subs=subs.filter(s=>mine.some(m=>m.subject_id===s.id));
+  }
+  divisions=await Promise.all(divs.map(async d=>{
+    const counts={};
+    for(const t of ["students","girls"]){
+      const {count,error}=await db.from("students").select("id",{count:"exact",head:true}).eq("division_id",d.id).eq("track",t).eq("active",true);
+      if(error) throw error; counts[t]=count||0;
+    }
+    return {id:d.id,name:d.name,counts,subjects:subs.filter(s=>s.division_id===d.id)};
+  }));
+  currentDivId=divisions[0]?divisions[0].id:"";
+  const pdf=await q(db.from("pdf_settings").select("config").eq("college_id",college.id).maybeSingle());
+  pdfConfig={...DEFAULT_PDF_CONFIG,...(pdf&&pdf.config||{})};
+  applyDynamicPdfStyle(); redraw();
+}
+async function getLecture(){
+  const today=new Intl.DateTimeFormat("en-CA",{timeZone:"Africa/Cairo"}).format(new Date());
+  const key={subject_id:subjectId,track:currentTrack,lecture_date:today,lecture_no:Number($("lectureNo").value)};
+  await q(db.from("lectures").upsert({...key,college_id:college.id},{onConflict:"subject_id,track,lecture_date,lecture_no",ignoreDuplicates:true}));
+  return (await q(db.from("lectures").select("id").match(key).single())).id;
+}
+const fmt=t=>new Date(t).toLocaleTimeString("ar-EG",{hour:"2-digit",minute:"2-digit"});
+async function loadAttendance(){
+  const id=lectureId;
+  const rows=await q(db.from("attendance").select("student_id,scanned_at").eq("lecture_id",id).range(0,999));
+  if(id!==lectureId) return;
+  const map=new Map(rows.map(r=>[r.student_id,r.scanned_at]));
+  records={1:{}}; scanTimes={};
+  students.forEach(s=>{ records[1][s.id]=map.has(s.dbId); if(map.has(s.dbId)) scanTimes[s.id]=fmt(map.get(s.dbId)); });
+  updateStats(); renderTable();
+}
+async function initData(){
+  students=[]; records={1:{}}; scanTimes={}; notesData={students:{},sections:{}}; lectureId="";
+  updateStats(); renderTable();
+  const rows=await q(db.from("students").select("*").eq("division_id",currentDivId).eq("track",currentTrack).eq("active",true).order("section").order("serial").range(0,999));
+  students=rows.map(r=>({id:r.code,dbId:r.id,name:r.full_name,nationalId:r.national_id,section:r.section,serial:r.serial}));
+  lectureId=await getLecture();
+  const [sn,secn]=await Promise.all([
+    q(db.from("student_notes").select("*").eq("subject_id",subjectId)),
+    q(db.from("section_notes").select("*").eq("subject_id",subjectId).eq("track",currentTrack))
+  ]);
+  students.forEach(s=>{ const n=sn.find(x=>x.student_id===s.dbId); if(n) notesData.students[s.id]=n.note; });
+  secn.forEach(x=>notesData.sections[x.section]=x.note);
+  await loadAttendance();
+}
+async function enterSubject(subject){
+  subjectId=subject.id; subjectName=subject.name;
+  const text=`${getDivLabel()} • ${getTrackLabel()}`;
+  $("subjectTitle").textContent=subjectName; $("scannerSubtitle").textContent=text; $("scannerScopeBadge").textContent=text;
+  $("dashboardView").hidden=true; $("scannerView").hidden=false; window.scrollTo(0,0);
+  updateQRBoxLimit(); cameraUI(); status("جارٍ تحميل الأسماء...");
+  try{
+    await initData();
+    status(students.length?`تم تحميل ${students.length} اسم. جاهز لتشغيل الكاميرا.`:"لا توجد أسماء لهذه الفرقة والفئة.");
+  }catch(e){ status(errText(e),"error"); }
+  clearInterval(poll);
+  poll=setInterval(()=>{ if(lectureId) loadAttendance().catch(()=>{}); },10000);
+}
+$("lectureNo").addEventListener("change",async()=>{
+  try{ lectureId=await getLecture(); await loadAttendance(); status("تم تغيير المحاضرة."); }catch(e){ lectureId=""; status(errText(e),"error"); }
+});
+async function returnToDashboard(){
+  clearInterval(poll); if(scanning) await stopCamera();
+  $("scannerView").hidden=true; $("dashboardView").hidden=false; redraw(); window.scrollTo(0,0);
+}
+$("trackBoysBtn").addEventListener("click",()=>selectTrack("students"));
+$("trackGirlsBtn").addEventListener("click",()=>selectTrack("girls"));
+async function setStudentAttendance(id,next){
+  const s=students.find(x=>x.id===id);
+  if(!s||!lectureId||!!records[1][id]===next) return;
+  const word=next?"حاضر":"غائب";
+  if(!confirm(`تغيير حالة (${s.name}) إلى (${word})؟`)) return;
+  try{
+    if(next) await q(db.from("attendance").upsert({lecture_id:lectureId,student_id:s.dbId,college_id:college.id,method:"manual"},{onConflict:"lecture_id,student_id",ignoreDuplicates:true}));
+    else await q(db.from("attendance").delete().eq("lecture_id",lectureId).eq("student_id",s.dbId));
+    await loadAttendance();
+    if($("sheetsEditorOverlay").style.display==="block") buildAllSectionSheets();
+    status(`تم تغيير حالة ${s.name} إلى ${word}.`,"success");
+  }catch(e){ status(errText(e),"error"); }
+}
+const timers={};
+function later(key,fn){ clearTimeout(timers[key]); timers[key]=setTimeout(()=>fn().catch(e=>alert("الملاحظة لم تُحفظ: "+errText(e))),700); }
+function saveStudentNote(s,text){
+  const subj=subjectId;
+  later("s"+subj+s.dbId,()=>q(db.from("student_notes").upsert({subject_id:subj,student_id:s.dbId,college_id:college.id,note:text})));
+}
+function saveSectionNote(sec,text){
+  const subj=subjectId, tr=currentTrack;
+  later("c"+subj+tr+sec,()=>q(db.from("section_notes").upsert({subject_id:subj,college_id:college.id,track:tr,section:sec,note:text})));
+}
+function toArabicDigits(num){
+  return String(num).replace(/\d/g,d=>"٠١٢٣٤٥٦٧٨٩"[d]);
+}
+function showActiveStudentBadge(student,serial,anchorEl){
+  const badge=$("activeStudentNoteBadge");
+  const textEl=$("activeStudentNoteText");
+  if(!badge||!textEl)return;
+  const shortName=student.name.split(" ").slice(0,2).join(" ");
+  textEl.textContent=`رقم ${toArabicDigits(serial)} • ${shortName}`;
+  badge.style.display="inline-flex";
+  if(anchorEl){
+    const rect=anchorEl.getBoundingClientRect();
+    const badgeWidth=badge.offsetWidth||130;
+    const badgeHeight=badge.offsetHeight||26;
+    let left=rect.left-badgeWidth-6;
+    if(left<6)left=Math.min(window.innerWidth-badgeWidth-6,rect.right+6);
+    if(left<6)left=6;
+    let top=rect.top+(rect.height/2)-(badgeHeight/2);
+    top=Math.max(52,Math.min(window.innerHeight-badgeHeight-10,top));
+    badge.style.left=left+"px";badge.style.top=top+"px";
+  }
+}
+function hideActiveStudentBadge(){
+  const badge=$("activeStudentNoteBadge");
+  if(badge)badge.style.display="none";
+}
+function setupDraggableBadge(){
+  const badge=$("activeStudentNoteBadge");
+  const closeBtn=$("closeStudentNoteBadgeBtn");
+  if(!badge||!closeBtn)return;
+  closeBtn.addEventListener("pointerdown",e=>e.stopPropagation());
+  closeBtn.addEventListener("click",e=>{e.stopPropagation();hideActiveStudentBadge();});
+  let dragging=false,offsetX=0,offsetY=0;
+  badge.addEventListener("pointerdown",e=>{
+    if(e.target===closeBtn)return;
+    dragging=true;
+    const rect=badge.getBoundingClientRect();
+    offsetX=e.clientX-rect.left;offsetY=e.clientY-rect.top;
+    badge.setPointerCapture(e.pointerId);
+  });
+  badge.addEventListener("pointermove",e=>{
+    if(!dragging)return;
+    const w=badge.offsetWidth||120,h=badge.offsetHeight||26;
+    badge.style.left=Math.max(4,Math.min(window.innerWidth-w-4,e.clientX-offsetX))+"px";
+    badge.style.top=Math.max(50,Math.min(window.innerHeight-h-6,e.clientY-offsetY))+"px";
+  });
+  const stopDrag=()=>{dragging=false;};
+  badge.addEventListener("pointerup",stopDrag);
+  badge.addEventListener("pointercancel",stopDrag);
+}
+
+function getMaxQRBoxSize(){
+  const reader=$("reader");
+  if(!reader)return 340;
+  const width=reader.clientWidth||340,height=reader.clientHeight||380;
+  return Math.max(120,Math.min(340,Math.floor(Math.min(width,height)-12)));
+}
+function updateQRBoxLabel(){
+  $("qrBoxSizeLabel").textContent=qrBoxSize+" × "+qrBoxSize+" px";
+  $("reader").style.setProperty("--qr-size",qrBoxSize+"px");
+}
+function updateQRBoxLimit(){
+  const maxSize=getMaxQRBoxSize();
+  if(qrBoxSize>maxSize)qrBoxSize=maxSize;
+  updateQRBoxLabel();
+}
+function changeQRBoxSize(change){
+  const maxSize=getMaxQRBoxSize();
+  qrBoxSize=change>0?Math.min(maxSize,qrBoxSize+20):Math.max(120,qrBoxSize-20);
+  updateQRBoxLabel();
+  status("تم تغيير حجم مربع QR دون إيقاف الكاميرا.");
+}
+window.addEventListener("resize",updateQRBoxLimit);
+
+function status(t,type="normal"){
+  const e=$("scanStatus");
+  e.textContent=t;
+  e.style.background=type==="success"?"#d1fae5":type==="error"?"#fee2e2":"#eff6ff";
+  e.style.borderColor=type==="success"?"#86efac":type==="error"?"#fca5a5":"#bfdbfe";
+  e.style.color=type==="success"?"#065f46":type==="error"?"#991b1b":"#1e40af";
+}
+
+function triggerError(message){
+  const now=Date.now();
+  status(message,"error");
+  const scannerBox=$("scannerBox");
+  scannerBox.classList.remove("scan-error");
+  void scannerBox.offsetWidth;
+  scannerBox.classList.add("scan-error");
+  clearTimeout(errorFlashTimer);
+  errorFlashTimer=setTimeout(()=>scannerBox.classList.remove("scan-error"),1000);
+  if(now-lastError>1200){beep(false);lastError=now;}
+}
+
+function presentCount(){
+  return students.filter(s=>records[1]&&records[1][s.id]).length;
+}
+function updateStats(){
+  const p=presentCount();
+  $("totalCount").textContent=students.length;
+  $("presentCount").textContent=p;
+  $("absentCount").textContent=students.length-p;
+}
+function renderTable(){
+  const b=$("liveTableBody");
+  b.replaceChildren();
+  const a=students.filter(s=>records[1]&&records[1][s.id]).slice().sort((x,y)=>x.section-y.section||x.serial-y.serial).slice(0,100);
+  if(!a.length){
+    const tr=document.createElement("tr"),td=document.createElement("td");
+    td.colSpan=5;td.textContent="لم يتم تسجيل حضور بعد.";
+    tr.appendChild(td);b.appendChild(tr);return;
+  }
+  a.forEach(s=>{
+    const tr=document.createElement("tr"),timeLabel=scanTimes[s.id]||"";
+    const tdSerial=document.createElement("td");tdSerial.textContent=s.serial;tr.appendChild(tdSerial);
+    const tdName=document.createElement("td");tdName.textContent=s.name;tr.appendChild(tdName);
+    const tdSec=document.createElement("td");tdSec.textContent="شعبة "+s.section;tr.appendChild(tdSec);
+    const tdPresent=document.createElement("td");tdPresent.className="present";tdPresent.textContent="حاضر";
+    if(timeLabel){const span=document.createElement("span");span.className="scan-time-tag";span.textContent=timeLabel;tdPresent.appendChild(span);}
+    tr.appendChild(tdPresent);
+    const tdAbsent=document.createElement("td");tdAbsent.className="toggle-status-cell";tdAbsent.textContent="—";
+    tdAbsent.title="اضغط لتغيير الحالة إلى غائب";
+    tdAbsent.addEventListener("click",()=>setStudentAttendance(s.id,false));
+    tr.appendChild(tdAbsent);b.appendChild(tr);
+  });
+}
+
+function initAudio(){
+  try{
+    const C=window.AudioContext||window.webkitAudioContext;
+    if(!C)return;
+    if(!audio)audio=new C();
+    if(audio.state==="suspended")audio.resume();
+  }catch(e){}
+}
+function tone(f,t,d,volume=.12){
+  if(!soundOn||!audio)return;
+  const o=audio.createOscillator(),g=audio.createGain();
+  o.type="sine";o.frequency.value=f;o.connect(g);g.connect(audio.destination);
+  g.gain.setValueAtTime(volume,t);
+  g.gain.exponentialRampToValueAtTime(.001,t+d);
+  o.start(t);o.stop(t+d);
+}
+function beep(ok){
+  if(!soundOn)return;
+  initAudio();if(!audio)return;
+  const t=audio.currentTime;
+  if(ok){
+    tone(660,t,.13,.14);
+    tone(880,t+.14,.18,.14);
+    tone(1046,t+.32,.2,.12);
+  }else{
+    tone(260,t,.16,.15);
+    tone(190,t+.18,.16,.15);
+    tone(130,t+.36,.22,.15);
+  }
+}
+function toggleSound(){
+  soundOn=!soundOn;
+  $("soundButton").textContent=soundOn?"♫":"♪";
+  if(soundOn){initAudio();beep(true);}
+  status(soundOn?"تم تشغيل الصوت.":"تم كتم الصوت.");
+}
+
+
+async function handleScan(raw){
+  if(scanLocked||!lectureId) return;
+  const code=String(raw||"").trim().toUpperCase();
+  const now=Date.now();
+  if(code===lastScannedCode&&now-lastScannedAt<3000) return;
+  scanLocked=true; lastScannedCode=code; lastScannedAt=now;
+  try{
+    if(!/^ST-[0-9A-F]{12}$/.test(code)) return triggerError("باركود مرفوض: صيغة الكود غير مطابقة.");
+    const rows=await q(db.rpc("record_scan",{p_lecture:lectureId,p_code:code}));
+    const r=rows&&rows[0];
+    if(!r||r.result==="not_found") return triggerError(`هذا الباركود غير مسجل ضمن (${getTrackLabel()}) ${getDivLabel()}.`);
+    if(r.result==="duplicate") return triggerError(`تنبيه: مسجل حضوره بالفعل: ${r.full_name} (${fmt(r.scanned_at)})`);
+    beep(true);
+    status(`تم تسجيل حضور ${r.full_name} - الشعبة ${r.section} الساعة ${fmt(r.scanned_at)}`,"success");
+    await loadAttendance();
+  }catch(e){ lastScannedCode=""; triggerError(errText(e)); }
+  finally{ setTimeout(()=>{scanLocked=false;},1300); }
+}
+function cameraUI(){
+  $("cameraLabel").textContent=scanning?
+    (facing==="environment"?"● الكاميرا الخلفية تعمل":"● الكاميرا الأمامية تعمل"):
+    "الكاميرا متوقفة";
+  const b=$("cameraToggle");
+  b.textContent=scanning?"⏹ إيقاف الكاميرا":"📷 تشغيل الكاميرا";
+  b.className="btn "+(scanning?"red":"green")+" full";
+}
+
+async function scanCameraFrame(){
+  if(!scanning||!videoElement||!detector)return;
+  if(videoElement.readyState>=HTMLMediaElement.HAVE_CURRENT_DATA){
+    try{
+      const codes=await detector.detect(videoElement);
+      if(scanning&&codes&&codes.length>1){
+        const now=Date.now();
+        if(now-lastMultiNoticeAt>1200){
+          lastMultiNoticeAt=now;
+          scanLocked=true;
+          triggerError("مرفوض: تم اكتشاف أكثر من باركود داخل الكاميرا. امسح كودًا واحدًا فقط.");
+          setTimeout(()=>{scanLocked=false;},1200);
+        }
+      }else if(scanning&&codes&&codes.length===1){
+        handleScan(codes[0].rawValue);
+      }
+    }catch(e){
+      console.warn("QR detection error:",e);
+    }
+  }
+  if(scanning)scanFrameId=requestAnimationFrame(scanCameraFrame);
+}
+
+async function startCamera(){
+  if(starting||scanning)return;
+  if(!students.length){
+    triggerError(`لا توجد بيانات مسجلة لـ (${getTrackLabel()}) في ${getDivLabel()} لتشغيل الكاميرا.`);
+    return;
+  }
+
+  starting=true;
+  initAudio();
+
+  try{
+    if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia) throw Error("المتصفح لا يدعم تشغيل الكاميرا.");
+    if(!window.isSecureContext&&location.hostname!=="localhost") throw Error("يجب فتح الصفحة عبر HTTPS لتشغيل الكاميرا.");
+    if(!("BarcodeDetector" in window)) throw Error("المتصفح لا يدعم فحص تعدد أكواد QR. استخدم Google Chrome محدثًا على Android.");
+
+    const supported=await BarcodeDetector.getSupportedFormats();
+    if(!supported.includes("qr_code")) throw Error("المتصفح لا يدعم قراءة QR.");
+
+    detector=new BarcodeDetector({formats:["qr_code"]});
+
+    cameraStream=await navigator.mediaDevices.getUserMedia({
+      audio:false,
+      video:{ facingMode:{ideal:facing}, width:{ideal:1280}, height:{ideal:720} }
+    });
+
+    const reader=$("reader");
+    reader.replaceChildren();
+
+    videoElement=document.createElement("video");
+    videoElement.setAttribute("playsinline","");
+    videoElement.setAttribute("autoplay","");
+    videoElement.setAttribute("muted","");
+    videoElement.muted=true;
+    videoElement.srcObject=cameraStream;
+    videoElement.style.width="100%";
+    videoElement.style.height="100%";
+    videoElement.style.objectFit="cover";
+    reader.appendChild(videoElement);
+
+    await videoElement.play();
+
+    scanning=true;
+    cameraUI();
+    status("الكاميرا تعمل. يتم رفض أي صورة تحتوي على أكثر من QR.","success");
+    scanFrameId=requestAnimationFrame(scanCameraFrame);
+  }catch(e){
+    console.error(e);
+    scanning=false;
+    if(cameraStream){ cameraStream.getTracks().forEach(track=>track.stop()); cameraStream=null; }
+    videoElement=null;
+    detector=null;
+    cameraUI();
+    triggerError(e.message||"تعذر تشغيل الكاميرا. تأكد من الإذن واتصال HTTPS.");
+  }finally{
+    starting=false;
+    cameraUI();
+  }
+}
+
+async function stopCamera(){
+  if(starting)return;
+  scanning=false;
+  if(scanFrameId!==null){ cancelAnimationFrame(scanFrameId); scanFrameId=null; }
+  if(cameraStream){ cameraStream.getTracks().forEach(track=>track.stop()); cameraStream=null; }
+  if(videoElement){ videoElement.pause(); videoElement.srcObject=null; videoElement=null; }
+  detector=null;
+  $("reader").replaceChildren();
+  cameraUI();
+  status("الكاميرا متوقفة.");
+}
+async function toggleCamera(){
+  if(!starting){ if(scanning)await stopCamera(); else await startCamera(); }
+}
+async function switchCamera(){
+  if(starting)return;
+  const was=scanning;
+  if(was)await stopCamera();
+  facing=facing==="environment"?"user":"environment";
+  cameraUI();
+  status(facing==="environment"?"تم اختيار الكاميرا الخلفية.":"تم اختيار الكاميرا الأمامية.");
+  if(was)await startCamera();
+}
+
+/* ================= SHEETS EDITOR & PRINT ================= */
+function getDetectedSections(){
+  const set = new Set(students.map(s => Number(s.section)).filter(n => Number.isInteger(n) && n >= 1));
+  const list = Array.from(set).sort((a,b) => a - b);
+  return list.length ? list : [1];
+}
+
+function openSheetsEditor(){
+  if(!students.length){status(`لا توجد بيانات مسجلة لـ (${getTrackLabel()}) في ${getDivLabel()}.`,"error");return;}
+  applyDynamicPdfStyle();
+  buildAllSectionSheets();
+  $("sheetsEditorOverlay").style.display="block";
+  $("printableSheet").style.display="block";
+}
+function closeSheetsEditor(){
+  hideActiveStudentBadge();
+  $("sheetsEditorOverlay").style.display="none";
+  $("printableSheet").style.display="none";
+}
+function jumpToSection(secNum){
+  const el=$("section-page-"+secNum);
+  if(el)el.scrollIntoView({behavior:"smooth",block:"start"});
+}
+
+function buildAllSectionSheets(){
+  const wrap=document.createElement("div");
+  const sections = getDetectedSections();
+  const selectEl = $("jumpSectionSelect");
+  selectEl.replaceChildren();
+  const trackText = getTrackLabel();
+  const divText = getDivLabel();
+  const maxRows = Math.max(getPdfConfig().rowsCount, ...students.map(s=>s.serial));
+
+  sections.forEach(sec=>{
+    const opt = document.createElement("option");
+    opt.value = String(sec);
+    opt.textContent = "شعبة " + sec;
+    selectEl.appendChild(opt);
+
+    const list=students.filter(s=>s.section===sec).slice().sort((a,b)=>a.serial-b.serial);
+    const studentBySerial=new Map();
+    list.forEach(s=>studentBySerial.set(Number(s.serial),s));
+
+    const page=document.createElement("div");
+    page.className="section-page";
+    page.id="section-page-"+sec;
+
+    const bulkBox=document.createElement("div");
+    bulkBox.className="section-bulk-note";
+    const bulkLabel=document.createElement("label");
+    bulkLabel.textContent="📌 شعبة "+sec+":";
+    const bulkInput=document.createElement("input");
+    bulkInput.type="text";
+    bulkInput.placeholder="ملاحظة عامة للشعبة...";
+    bulkInput.value=notesData.sections[sec]||"";
+    bulkInput.addEventListener("input",()=>{
+      notesData.sections[sec]=bulkInput.value;
+      saveSectionNote(sec,bulkInput.value);
+      const el=$("header-sec-note-"+sec);
+      if(el)el.textContent=bulkInput.value.trim()?("ملاحظة الشعبة: "+bulkInput.value.trim()):"";
+    });
+    bulkBox.appendChild(bulkLabel);
+    bulkBox.appendChild(bulkInput);
+    page.appendChild(bulkBox);
+
+    const head=document.createElement("div");
+    head.className="print-heading";
+    const secNoteText=(notesData.sections[sec]||"").trim();
+
+    [
+      ["h2","كشف حضور وغياب"],
+      ["h3",`${divText} (${trackText}) — المادة: ${subjectName} | الشعبة رقم ${sec}`],
+      ["p","العام الجامعي 2026 / 2027"],
+      ["h3",secNoteText?("ملاحظة الشعبة: "+secNoteText):"","header-sec-note-"+sec]
+    ].forEach(([tag,t,id])=>{
+      const e=document.createElement(tag);
+      e.textContent=t;
+      if(id){e.id=id;e.style.color="#b91c1c";}
+      head.appendChild(e);
+    });
+    page.appendChild(head);
+
+    const table=document.createElement("table");
+    table.className="section-table";
+    const titles=["م","الاسم","الرقم القومي","الشعبة","المتسلسل","حاضر","غياب","وقت الحضور","ملاحظات"];
+    const thead=document.createElement("thead");
+    const trh=document.createElement("tr");
+    titles.forEach(t=>{
+      const th=document.createElement("th");
+      th.textContent=t;
+      trh.appendChild(th);
+    });
+    thead.appendChild(trh);
+    table.appendChild(thead);
+
+    const tb=document.createElement("tbody");
+
+    for(let serial=1;serial<=maxRows;serial++){
+      const s=studentBySerial.get(serial);
+      const isPresent=!!(s&&records[1]&&records[1][s.id]);
+      const arrivalTime=(s&&scanTimes[s.id])?scanTimes[s.id]:"";
+      const tr=document.createElement("tr");
+      tr.className="student-row"+(isPresent?" present-row":"");
+
+      const tdIndex=document.createElement("td");tdIndex.textContent=serial;tr.appendChild(tdIndex);
+      const tdName=document.createElement("td");tdName.className="full-name-cell";tdName.textContent=s?s.name:"";tr.appendChild(tdName);
+      const tdId=document.createElement("td");tdId.className="full-id-cell";tdId.textContent=s?s.nationalId:"";tr.appendChild(tdId);
+      const tdSec=document.createElement("td");tdSec.textContent=sec;tr.appendChild(tdSec);
+      const tdSerial=document.createElement("td");tdSerial.textContent=serial;tr.appendChild(tdSerial);
+
+      const tdPresent=document.createElement("td");
+      if(!s){ tdPresent.textContent=""; }
+      else if(isPresent){
+        tdPresent.textContent="حاضر"; tdPresent.className="present toggle-status-cell";
+        tdPresent.title="اضغط لتغيير الحالة إلى غائب";
+        tdPresent.addEventListener("click",()=>setStudentAttendance(s.id,false));
+      }else{
+        tdPresent.textContent="—"; tdPresent.className="toggle-status-cell";
+        tdPresent.title="اضغط لتسجيل حضور";
+        tdPresent.addEventListener("click",()=>setStudentAttendance(s.id,true));
+      }
+      tr.appendChild(tdPresent);
+
+      const tdAbsent=document.createElement("td");
+      if(!s){ tdAbsent.textContent=""; }
+      else if(!isPresent){
+        tdAbsent.textContent="غائب"; tdAbsent.className="absent toggle-status-cell";
+        tdAbsent.title="اضغط لتسجيل حضور";
+        tdAbsent.addEventListener("click",()=>setStudentAttendance(s.id,true));
+      }else{
+        tdAbsent.textContent="—"; tdAbsent.className="toggle-status-cell";
+        tdAbsent.title="اضغط لتغيير الحالة إلى غائب";
+        tdAbsent.addEventListener("click",()=>setStudentAttendance(s.id,false));
+      }
+      tr.appendChild(tdAbsent);
+
+      const arrivalTd=document.createElement("td");
+      arrivalTd.className="arrival-unified-cell"+(s&&isPresent?" is-present":"");
+      if(!s){ arrivalTd.textContent=""; }
+      else if(isPresent){
+        const pill=document.createElement("span");
+        pill.className="arrival-pill";
+        pill.textContent="⏱ "+formatArrivalSentence(arrivalTime);
+        arrivalTd.appendChild(pill);
+      }else{
+        arrivalTd.textContent="—";
+      }
+      tr.appendChild(arrivalTd);
+
+      const notesTd=document.createElement("td");
+      if(s){
+        const noteInput=document.createElement("input");
+        noteInput.type="text";
+        noteInput.className="cell-note-input";
+        noteInput.placeholder="ملاحظة...";
+        noteInput.value=notesData.students[s.id]||"";
+        noteInput.addEventListener("focus",()=>showActiveStudentBadge(s,serial,noteInput));
+        noteInput.addEventListener("input",()=>{
+          notesData.students[s.id]=noteInput.value;
+          saveStudentNote(s,noteInput.value);
+        });
+        notesTd.appendChild(noteInput);
+      }
+      tr.appendChild(notesTd);
+      tb.appendChild(tr);
+    }
+
+    table.appendChild(tb);
+    page.appendChild(table);
+    wrap.appendChild(page);
+  });
+
+  $("printableSheet").replaceChildren(wrap);
+}
+
+function triggerPrintPDF(){
+  hideActiveStudentBadge();
+  applyDynamicPdfStyle();
+  document.title=`كشوف الحضور - ${getDivLabel()} (${getTrackLabel()}) - ${subjectName}`;
+  window.print();
+}
+
+
+setupDraggableBadge();
+authGate("👨‍🏫 دخول الدكتور", async () => { college=await loadCollege(); await loadData(); });
+
+</script>
+</body>
+</html>

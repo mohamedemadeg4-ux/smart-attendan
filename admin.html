@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#0b1530">
+<title>لوحة الأدمن | إدارة الكليات والروابط</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#0b1530; --navy:#101d36; --navy2:#1e3052;
+  --blue:#2563eb; --blue2:#1d4ed8; --blueSoft:#eff6ff;
+  --gold:#d6ad55; --gold2:#f4d58d;
+  --bg:#f1f5fb; --card:#fff; --text:#1e293b; --muted:#64748b; --border:#e2e8f0;
+  --green:#059669; --greenSoft:#ecfdf5; --red:#dc2626; --redSoft:#fef2f2;
+  --amber:#d97706; --amberSoft:#fffbeb;
+  --radius:22px; --shadow:0 12px 32px rgba(15,23,42,.08);
+}
+*{box-sizing:border-box;margin:0;padding:0;font-family:'Cairo',sans-serif;-webkit-tap-highlight-color:transparent}
+body{background:linear-gradient(135deg,#f1f5fb,#e4ebf6);color:var(--text);min-height:100vh;padding:20px 14px 44px}
+button,input,select{font:inherit}
+button{touch-action:manipulation;cursor:pointer}
+[hidden]{display:none!important}
+.wrap{max-width:920px;margin:0 auto;animation:rise .35s ease}
+@keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+
+.login-wrap{min-height:90vh;display:grid;place-items:center}
+.login-box{
+  width:100%;max-width:390px;background:#fff;border:1px solid var(--border);
+  border-radius:26px;padding:28px 22px;box-shadow:var(--shadow);text-align:center;
+}
+.login-box h1{font-size:21px;font-weight:900;color:var(--navy);margin-bottom:6px}
+.login-box p{font-size:12px;color:var(--muted);margin-bottom:18px;line-height:1.8}
+.login-box input{
+  width:100%;padding:12px 14px;border:1.5px solid var(--border);border-radius:13px;
+  background:#f8fafc;font-size:14px;font-weight:800;text-align:center;outline:none;margin-bottom:10px;
+}
+.login-box input:focus{border-color:var(--blue);background:#fff}
+
+.hero{
+  background:linear-gradient(135deg,var(--ink),var(--navy2));
+  color:#fff;border-radius:26px;padding:24px 22px;margin-bottom:16px;
+  box-shadow:0 16px 38px rgba(15,23,42,.2);display:flex;align-items:center;
+  justify-content:space-between;gap:12px;flex-wrap:wrap;
+}
+.tag{font-size:11px;font-weight:900;letter-spacing:1.4px;color:var(--gold2);margin-bottom:4px}
+.hero h1{font-size:23px;font-weight:900}
+.hero p{font-size:12px;color:#cbd5e1;margin-top:4px}
+
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:16px}
+.stat{background:#fff;border:1px solid var(--border);border-radius:18px;padding:15px;box-shadow:var(--shadow)}
+.stat b{display:block;font-size:22px;font-weight:900;color:var(--navy)}
+.stat span{font-size:11.5px;color:var(--muted);font-weight:800}
+
+.card{background:#fff;border:1px solid var(--border);border-radius:var(--radius);padding:20px 18px;box-shadow:var(--shadow);margin-bottom:16px}
+.card-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+.card h2{font-size:16.5px;font-weight:900;color:var(--navy)}
+
+.grid-3{display:grid;grid-template-columns:2fr 1fr auto;gap:8px}
+input.inp,select.inp{
+  padding:11px 13px;border:1.5px solid var(--border);border-radius:12px;
+  background:#f8fafc;font-size:13px;font-weight:700;color:var(--text);outline:none;
+}
+input.inp:focus,select.inp:focus{border-color:var(--blue);background:#fff}
+
+.btn{border:0;padding:10px 14px;border-radius:12px;font-size:12.5px;font-weight:900;display:inline-flex;align-items:center;justify-content:center;gap:6px;transition:.18s;text-decoration:none}
+.btn:active{transform:scale(.97)}
+.btn-blue{background:var(--blue);color:#fff}
+.btn-green{background:var(--green);color:#fff}
+.btn-red{background:var(--redSoft);color:var(--red);border:1px solid #fecaca}
+.btn-gold{background:linear-gradient(135deg,var(--gold),var(--gold2));color:#172033}
+.btn-soft{background:#eef2f7;color:var(--navy)}
+.btn-sm{padding:7px 11px;font-size:11.5px;border-radius:10px}
+
+.orders-list{display:grid;gap:12px}
+.order-card{border:1px solid var(--border);border-radius:18px;padding:16px;background:#fafcff}
+.order-top{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+.order-title{font-size:15px;font-weight:900;color:var(--navy)}
+.order-meta{font-size:12px;color:var(--muted);font-weight:700;margin-top:3px;line-height:1.75}
+.badge{padding:4px 11px;border-radius:999px;font-size:11.5px;font-weight:900}
+.badge.pending{background:var(--amberSoft);color:var(--amber)}
+.badge.approved{background:var(--greenSoft);color:var(--green)}
+.badge.rejected{background:var(--redSoft);color:var(--red)}
+
+.order-links{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.order-actions{display:flex;gap:8px;flex-wrap:wrap;border-top:1px dashed var(--border);padding-top:10px}
+.err-txt{color:var(--red);font-size:12px;font-weight:800;margin-top:6px;display:none}
+
+@media(max-width:680px){
+  .stats{grid-template-columns:1fr}
+  .grid-3{grid-template-columns:1fr}
+}
+</style>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+</head>
+<body>
+
+<div class="wrap" id="adminDashboard" hidden>
+  <header class="hero">
+    <div>
+      <div class="tag">SMART ATTENDANCE • SUPER ADMIN</div>
+      <h1>لوحة الأدمن لإدارة الكليات</h1>
+      <p>اعتماد الكليات، إصدار الروابط المفصولة، ومزامنة حالة الطلبات سحابيًا.</p>
+    </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <button type="button" class="btn btn-gold btn-sm" id="refreshCloudOrdersBtn">🔄 تحديث من السحابة</button>
+      <button type="button" class="btn btn-soft btn-sm" id="lockAdminBtn">🔒 قفل</button>
+    </div>
+  </header>
+
+  <section class="stats">
+    <div class="stat"><b id="statTotalColleges">0</b><span>إجمالي الطلبات والمنشآت</span></div>
+    <div class="stat"><b id="statApprovedColleges">0</b><span>الكليات المعتمدة</span></div>
+    <div class="stat"><b id="statPendingColleges">0</b><span>طلبات قيد الانتظار</span></div>
+  </section>
+
+  <div class="card">
+    <div class="card-head">
+      <h2>➕ إضافة كلية / كود جديد مباشرة</h2>
+    </div>
+    <div class="grid-3">
+      <input type="text" id="newCollegeName" class="inp" placeholder="اسم الكلية (مثال: كلية التربية النوعية)">
+      <input type="text" id="newCollegeCode" class="inp" placeholder="كود الكلية (اختياري)">
+      <button type="button" class="btn btn-blue" id="createCollegeDirectBtn">+ إضافة واعتماد</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-head">
+      <h2>📋 طلبات الكليات والروابط المفصولة</h2>
+      <span id="syncStatusLabel" style="font-size:12px;font-weight:800;color:var(--muted)">جاهز</span>
+    </div>
+    <div class="orders-list" id="ordersListContainer"></div>
+  </div>
+</div>
+
+<script>
+"use strict";
+const SB_URL = "https://vcthmupiuzaligianiyq.supabase.co";
+const SB_KEY = "sb_publishable_qYkNFfJ2dgsLaq7s7OoD6A_FsFWqUUX";
+const db = window.supabase.createClient(SB_URL, SB_KEY);
+async function q(p){ const {data,error} = await p; if(error) throw error; return data; }
+function errText(e){
+  const m = String((e && e.message) || e);
+  if(/Invalid login/i.test(m)) return "البريد أو كلمة المرور غير صحيحة.";
+  if(/not confirmed/i.test(m)) return "فعّل الحساب من رسالة البريد أولًا.";
+  if(/already registered/i.test(m)) return "هذا البريد مسجل بالفعل.";
+  if(/foreign key/i.test(m)) return "لا يمكن الحذف: فيه محاضرات أو حضور مسجل عليه.";
+  if(/duplicate key/i.test(m)) return "البيانات دي مسجلة قبل كده (اسم أو رقم مكرر).";
+  if(/Failed to fetch/i.test(m)) return "تعذر الاتصال. راجع الإنترنت وحاول تاني.";
+  return m;
+}
+function esc(v){ return String(v ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
+const COLLEGE_CODE = String(new URLSearchParams(location.search).get("college") || "").trim().toUpperCase();
+
+/* ---------- تسجيل الدخول ---------- */
+function authGate(title, onUser){
+  const box = document.createElement("div");
+  box.style.cssText = "position:fixed;inset:0;z-index:20000;background:#0b1530;display:flex;align-items:center;justify-content:center;padding:18px;overflow:auto";
+  box.innerHTML = `<div style="background:#fff;border-radius:24px;padding:26px 20px;width:100%;max-width:380px;text-align:center">
+    <h2 style="color:#101d36;font-size:20px;margin-bottom:14px">${title}</h2>
+    <input id="gEmail" type="email" dir="ltr" placeholder="البريد الإلكتروني" autocomplete="email">
+    <input id="gPass" type="password" dir="ltr" placeholder="كلمة المرور" autocomplete="current-password">
+    <div id="gMsg" style="color:#dc2626;font-size:12px;font-weight:800;min-height:22px;margin:6px 0"></div>
+    <button type="button" id="gIn">دخول</button>
+    <button type="button" id="gUp">إنشاء حساب جديد</button></div>`;
+  box.querySelectorAll("input").forEach(i => i.style.cssText = "width:100%;padding:12px;margin-bottom:8px;border:1.5px solid #e2e8f0;border-radius:12px;text-align:center");
+  box.querySelectorAll("button").forEach((b,i) => b.style.cssText = "width:100%;padding:12px;margin-top:8px;border:0;border-radius:12px;font-weight:900;" + (i ? "background:#eef2f7;color:#101d36" : "background:#2563eb;color:#fff"));
+  document.body.appendChild(box);
+  const g = id => box.querySelector("#"+id);
+  const fail = e => g("gMsg").textContent = errText(e);
+  async function enter(user){
+    try{ await onUser(user); box.remove(); }
+    catch(e){ await db.auth.signOut(); fail(e); }
+  }
+  g("gIn").onclick = async () => {
+    const {data,error} = await db.auth.signInWithPassword({email:g("gEmail").value.trim(), password:g("gPass").value});
+    if(error) return fail(error);
+    enter(data.user);
+  };
+  g("gUp").onclick = async () => {
+    const {data,error} = await db.auth.signUp({email:g("gEmail").value.trim(), password:g("gPass").value});
+    if(error) return fail(error);
+    if(data.session) return enter(data.user);
+    fail("تم إنشاء الحساب. افتح رسالة التفعيل في بريدك ثم اضغط دخول.");
+  };
+  g("gPass").addEventListener("keydown", e => { if(e.key === "Enter") g("gIn").click(); });
+  db.auth.getSession().then(({data}) => { if(data.session) enter(data.session.user); });
+}
+async function signOut(){ await db.auth.signOut(); location.reload(); }
+async function loadCollege(){
+  if(!COLLEGE_CODE) throw new Error("افتح الصفحة من رابط الكلية (لازم يكون فيه ?college=الكود).");
+  const c = await q(db.from("colleges").select("*").eq("code", COLLEGE_CODE).maybeSingle());
+  if(!c || c.status !== "approved") throw new Error("حسابك مش مضاف للكلية دي، أو الكلية لسه متعتمدتش.");
+  return c;
+}
+
+const $ = id => document.getElementById(id);
+let orders = [];
+const label = t => $("syncStatusLabel").textContent = t;
+async function load(){
+  try{ orders = await q(db.from("colleges").select("*").order("created_at",{ascending:false})); render(); label("✅ محدث"); }
+  catch(e){ label(errText(e)); }
+}
+async function run(p){ try{ await q(p); await load(); return true; }catch(e){ alert(errText(e)); return false; } }
+function btn(text, cls, fn){ const b=document.createElement("button"); b.type="button"; b.className="btn btn-sm "+cls; b.textContent=text; b.onclick=fn; return b; }
+function url(page, code){ return new URL(page+"?college="+encodeURIComponent(code), location.href).href; }
+function render(){
+  $("statTotalColleges").textContent=orders.length;
+  $("statApprovedColleges").textContent=orders.filter(o=>o.status==="approved").length;
+  $("statPendingColleges").textContent=orders.filter(o=>o.status==="pending").length;
+  const wrap=$("ordersListContainer"); wrap.replaceChildren();
+  if(!orders.length){ wrap.textContent="لا توجد طلبات مسجلة حاليًا."; return; }
+  orders.forEach(o=>{
+    const card=document.createElement("div"); card.className="order-card";
+    const st={approved:"معتمد",rejected:"مرفوض",pending:"قيد الانتظار"}[o.status];
+    card.innerHTML=`<div class="order-top"><div><div class="order-title">${esc(o.name)} (${esc(o.code)})</div>
+      <div class="order-meta">المسؤول: ${esc(o.contact_name||"—")} • الهاتف: ${esc(o.phone||"—")} • الباقة: ${esc(o.plan)}</div></div>
+      <span class="badge ${o.status}">${st}</span></div>`;
+    const links=document.createElement("div"); links.className="order-links";
+    [["🛡️ المدير","director.html"],["👨‍🏫 الدكتور","doctor.html"],["🎓 الطالب","student.html"]].forEach(([t,p])=>{
+      const a=document.createElement("a"); a.className="btn btn-soft btn-sm"; a.textContent=t; a.target="_blank"; a.href=url(p,o.code); links.appendChild(a);
+    });
+    links.appendChild(btn("📋 نسخ الروابط","btn-gold",()=>navigator.clipboard.writeText(`المدير: ${url("director.html",o.code)}\nالدكتور: ${url("doctor.html",o.code)}\nالطالب: ${url("student.html",o.code)}`)));
+    const act=document.createElement("div"); act.className="order-actions";
+    act.append(
+      btn("✔️ اعتماد","btn-green",()=>run(db.from("colleges").update({status:"approved"}).eq("id",o.id))),
+      btn("✖ رفض","btn-red",()=>run(db.from("colleges").update({status:"rejected"}).eq("id",o.id))),
+      btn("👤 تعيين مدير","btn-soft",async()=>{
+        const email=prompt("بريد المدير (لازم يكون عمل حساب من صفحة المدير الأول):");
+        if(email && await run(db.rpc("add_member",{p_college:o.id,p_email:email,p_role:"director",p_full_name:null}))) alert("تم تعيين المدير.");
+      }));
+    card.append(links,act); wrap.appendChild(card);
+  });
+}
+$("createCollegeDirectBtn").addEventListener("click", async () => {
+  const name=$("newCollegeName").value.trim();
+  if(name.length<3) return alert("اكتب اسم الكلية.");
+  const code=$("newCollegeCode").value.trim().toUpperCase() || "SA-"+crypto.randomUUID().replace(/-/g,"").slice(0,10).toUpperCase();
+  if(await run(db.from("colleges").insert({code,name,status:"approved"}))){ $("newCollegeName").value=""; $("newCollegeCode").value=""; }
+});
+$("refreshCloudOrdersBtn").addEventListener("click", load);
+$("lockAdminBtn").addEventListener("click", signOut);
+authGate("🛡️ دخول مالك المنصة", async user => {
+  const a = await q(db.from("platform_admins").select("user_id").eq("user_id",user.id));
+  if(!a.length) throw new Error("الحساب ده مش حساب المالك.");
+  $("adminDashboard").hidden=false; await load();
+});
+</script>
+</body>
+</html>

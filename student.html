@@ -1,0 +1,535 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#101d36">
+<title>بوابة الطالب | استخراج باركود الحضور الذكي</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+
+<style>
+:root{
+  --navy:#101d36;
+  --navy2:#1e3052;
+  --blue:#2563eb;
+  --blue2:#1d4ed8;
+  --blueSoft:#eff6ff;
+  --rose:#be185d;
+  --rose2:#9d174d;
+  --roseSoft:#fdf2f8;
+  --gold:#d6ad55;
+  --gold2:#f4d58d;
+  --bg:#f2f5fb;
+  --card:#ffffff;
+  --text:#1e293b;
+  --muted:#64748b;
+  --border:#e2e8f0;
+  --green:#059669;
+  --greenSoft:#ecfdf5;
+  --red:#dc2626;
+  --redSoft:#fef2f2;
+  --accent:var(--blue);
+  --accentSoft:var(--blueSoft);
+  --radius:22px;
+  --shadow:0 12px 32px rgba(15,23,42,.08);
+}
+
+body.girls{
+  --accent:var(--rose);
+  --accentSoft:var(--roseSoft);
+}
+
+*{
+  box-sizing:border-box;
+  margin:0;
+  padding:0;
+  font-family:'Cairo',sans-serif;
+  -webkit-tap-highlight-color:transparent;
+}
+
+body{
+  background:linear-gradient(135deg,#f2f5fb,#e6ecf7);
+  color:var(--text);
+  min-height:100vh;
+  padding:20px 14px 44px;
+}
+
+body.girls{
+  background:linear-gradient(135deg,#fdf6fa,#f5e7f0);
+}
+
+button,input,select{font:inherit}
+button{touch-action:manipulation;cursor:pointer}
+[hidden]{display:none!important}
+
+.wrap{
+  max-width:660px;
+  margin:0 auto;
+  animation:rise .35s ease;
+}
+
+@keyframes rise{
+  from{opacity:0;transform:translateY(10px)}
+  to{opacity:1;transform:none}
+}
+
+.hero{
+  background:linear-gradient(135deg,var(--navy),var(--navy2));
+  color:#fff;
+  border-radius:24px;
+  padding:24px 20px;
+  margin-bottom:16px;
+  box-shadow:0 14px 34px rgba(15,23,42,.18);
+  position:relative;
+  overflow:hidden;
+}
+
+.hero::after{
+  content:"";
+  position:absolute;
+  width:200px;
+  height:200px;
+  border-radius:50%;
+  background:radial-gradient(circle,rgba(214,173,85,.32),transparent 70%);
+  top:-70px;
+  left:-60px;
+}
+
+.hero-inner{position:relative;z-index:1}
+.tag{font-size:11px;font-weight:900;letter-spacing:1.4px;color:var(--gold2);margin-bottom:6px}
+.hero h1{font-size:23px;font-weight:900;margin-bottom:6px}
+.hero p{font-size:12.5px;color:#cbd5e1;line-height:1.85}
+
+.college-chip{
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+  margin-top:12px;
+  background:rgba(255,255,255,.12);
+  border:1px solid rgba(255,255,255,.22);
+  padding:6px 12px;
+  border-radius:999px;
+  font-size:11.5px;
+  font-weight:800;
+}
+
+.card{
+  background:var(--card);
+  border:1px solid var(--border);
+  border-radius:var(--radius);
+  padding:20px 18px;
+  box-shadow:var(--shadow);
+  margin-bottom:16px;
+}
+
+.card h2{
+  font-size:16px;
+  font-weight:900;
+  color:var(--navy);
+  margin-bottom:14px;
+}
+
+.selectors-row{
+  display:grid;
+  grid-template-columns:1fr auto;
+  gap:10px;
+  align-items:center;
+  margin-bottom:14px;
+}
+
+select.field-select{
+  width:100%;
+  padding:11px 13px;
+  border:1.5px solid var(--border);
+  border-radius:13px;
+  background:#f8fafc;
+  color:var(--navy);
+  font-size:13px;
+  font-weight:800;
+  outline:none;
+}
+
+select.field-select:focus{
+  border-color:var(--accent);
+  background:#fff;
+}
+
+.track-switch{
+  display:flex;
+  background:#e6ecf5;
+  padding:4px;
+  border-radius:14px;
+  gap:4px;
+}
+
+.track-btn{
+  border:0;
+  background:transparent;
+  padding:8px 14px;
+  border-radius:11px;
+  font-size:12px;
+  font-weight:900;
+  color:var(--muted);
+  transition:.2s;
+  white-space:nowrap;
+}
+
+.track-btn.students.active{
+  background:#fff;
+  color:#1d4ed8;
+  box-shadow:0 4px 12px rgba(37,99,235,.2);
+}
+
+.track-btn.girls.active{
+  background:#fff;
+  color:var(--rose);
+  box-shadow:0 4px 12px rgba(190,24,93,.2);
+}
+
+.form-grid{
+  display:grid;
+  gap:12px;
+}
+
+.field-group label{
+  display:block;
+  font-size:12.5px;
+  font-weight:800;
+  color:var(--navy);
+  margin-bottom:6px;
+}
+
+.field-group input{
+  width:100%;
+  padding:12px 14px;
+  border:1.5px solid var(--border);
+  border-radius:13px;
+  background:#f8fafc;
+  font-size:13.5px;
+  font-weight:700;
+  color:var(--text);
+  outline:none;
+  transition:.2s;
+}
+
+.field-group input:focus{
+  border-color:var(--accent);
+  background:#fff;
+  box-shadow:0 0 0 4px rgba(37,99,235,.10);
+}
+
+body.girls .field-group input:focus{
+  box-shadow:0 0 0 4px rgba(190,24,93,.10);
+}
+
+.btn{
+  border:0;
+  padding:12px 16px;
+  border-radius:13px;
+  font-size:13px;
+  font-weight:900;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:7px;
+  transition:.18s;
+}
+
+.btn:active{transform:scale(.97)}
+.btn-accent{
+  background:linear-gradient(135deg,var(--accent),var(--navy2));
+  color:#fff;
+  box-shadow:0 8px 20px rgba(16,29,54,.2);
+}
+.btn-gold{
+  background:linear-gradient(135deg,var(--gold),var(--gold2));
+  color:#172033;
+}
+.btn-soft{
+  background:#eef2f7;
+  color:var(--navy);
+}
+
+.msg{
+  margin-top:12px;
+  padding:12px 14px;
+  border-radius:13px;
+  font-size:12.5px;
+  font-weight:800;
+  line-height:1.85;
+}
+.msg.err{
+  background:var(--redSoft);
+  color:#b91c1c;
+  border:1px solid #fecaca;
+}
+.msg.info{
+  background:var(--blueSoft);
+  color:#1d4ed8;
+  border:1px solid #bfdbfe;
+}
+
+.qr-card{
+  text-align:center;
+  border-top:4px solid var(--gold);
+}
+
+.student-meta{
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:8px;
+  margin:12px 0 16px;
+  text-align:right;
+}
+
+.meta-box{
+  background:#f8fafc;
+  border:1px solid var(--border);
+  border-radius:12px;
+  padding:10px 12px;
+}
+
+.meta-box small{
+  display:block;
+  font-size:10.5px;
+  color:var(--muted);
+  font-weight:800;
+}
+
+.meta-box strong{
+  font-size:13px;
+  color:var(--navy);
+  font-weight:900;
+}
+
+.qr-box-wrap{
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  background:#fff;
+  border:2px dashed #cbd5e1;
+  border-radius:18px;
+  padding:18px;
+  margin-bottom:14px;
+  gap:10px;
+}
+
+#qrCanvasHolder{
+  padding:10px;
+  background:#fff;
+  border-radius:12px;
+}
+
+.code-pill{
+  background:var(--navy);
+  color:var(--gold2);
+  padding:5px 14px;
+  border-radius:999px;
+  font-size:13px;
+  font-weight:900;
+  letter-spacing:1px;
+  direction:ltr;
+}
+
+.actions-row{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:10px;
+}
+
+@media print{
+  body{background:#fff;padding:0}
+  .hero, #lookupCard, .actions-row{display:none!important}
+  .qr-card{box-shadow:none;border:0}
+}
+
+@media(max-width:540px){
+  .selectors-row{grid-template-columns:1fr}
+  .track-switch{width:100%}.track-btn{flex:1}
+  .student-meta{grid-template-columns:1fr}
+  .actions-row{grid-template-columns:1fr}
+}
+</style>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+</head>
+<body>
+
+<div class="wrap">
+  <header class="hero">
+    <div class="hero-inner">
+      <div class="tag">SMART ATTENDANCE • STUDENT PORTAL</div>
+      <h1>بوابة استخراج باركود الطالب</h1>
+      <p>أدخل اسمك الرباعي ورقمك القومي المكون من 14 رقمًا لاستخراج باركود الحضور الخاص بك داخل كليتك.</p>
+      <div class="college-chip" id="collegeBadge">🏛️ الكلية: —</div>
+    </div>
+  </header>
+
+  <div class="card" id="lookupCard">
+    <h2>🔎 التحقق واستخراج الباركود</h2>
+
+    <div class="selectors-row">
+      <select class="field-select" id="divisionSelect" aria-label="اختر الفرقة"></select>
+      <div class="track-switch">
+        <button type="button" class="track-btn students active" id="trackBoysBtn">🎓 بنين</button>
+        <button type="button" class="track-btn girls" id="trackGirlsBtn">🌸 بنات</button>
+      </div>
+    </div>
+
+    <div class="form-grid">
+      <div class="field-group">
+        <label for="studentNameInput">الاسم الرباعي</label>
+        <input type="text" id="studentNameInput" placeholder="اكتب اسمك كما هو مسجل في الكشف" autocomplete="name">
+      </div>
+      <div class="field-group">
+        <label for="studentNationalIdInput">الرقم القومي (14 رقمًا)</label>
+        <input type="text" id="studentNationalIdInput" maxlength="14" inputmode="numeric" placeholder="أدخل الرقم القومي المكون من 14 رقمًا" autocomplete="off">
+      </div>
+      <button type="button" class="btn btn-accent" id="generateBarcodeBtn">📲 استخراج الباركود</button>
+    </div>
+
+    <div class="msg err" id="lookupMsg" hidden></div>
+  </div>
+
+  <div class="card qr-card" id="resultCard" hidden>
+    <h2>✅ باركود الطالب جاهز</h2>
+    <div class="student-meta">
+      <div class="meta-box"><small>الاسم</small><strong id="resName">—</strong></div>
+      <div class="meta-box"><small>الرقم القومي</small><strong id="resNid">—</strong></div>
+      <div class="meta-box"><small>الفرقة والفئة</small><strong id="resScope">—</strong></div>
+      <div class="meta-box"><small>الشعبة والمسلسل</small><strong id="resSecSer">—</strong></div>
+    </div>
+
+    <div class="qr-box-wrap">
+      <div id="qrCanvasHolder"></div>
+      <div class="code-pill" id="resCode">—</div>
+    </div>
+
+    <div class="actions-row">
+      <button type="button" class="btn btn-gold" id="downloadQrBtn">⬇️ تحميل صورة الباركود</button>
+      <button type="button" class="btn btn-soft" id="printQrBtn">🖨️ طباعة الباركود</button>
+    </div>
+  </div>
+</div>
+
+<script>
+"use strict";
+const SB_URL = "https://vcthmupiuzaligianiyq.supabase.co";
+const SB_KEY = "sb_publishable_qYkNFfJ2dgsLaq7s7OoD6A_FsFWqUUX";
+const db = window.supabase.createClient(SB_URL, SB_KEY);
+async function q(p){ const {data,error} = await p; if(error) throw error; return data; }
+function errText(e){
+  const m = String((e && e.message) || e);
+  if(/Invalid login/i.test(m)) return "البريد أو كلمة المرور غير صحيحة.";
+  if(/not confirmed/i.test(m)) return "فعّل الحساب من رسالة البريد أولًا.";
+  if(/already registered/i.test(m)) return "هذا البريد مسجل بالفعل.";
+  if(/foreign key/i.test(m)) return "لا يمكن الحذف: فيه محاضرات أو حضور مسجل عليه.";
+  if(/duplicate key/i.test(m)) return "البيانات دي مسجلة قبل كده (اسم أو رقم مكرر).";
+  if(/Failed to fetch/i.test(m)) return "تعذر الاتصال. راجع الإنترنت وحاول تاني.";
+  return m;
+}
+function esc(v){ return String(v ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
+const COLLEGE_CODE = String(new URLSearchParams(location.search).get("college") || "").trim().toUpperCase();
+
+const $ = id => document.getElementById(id);
+let divisions=[], currentTrack="students", lastGeneratedStudent=null;
+function normalizeDigits(v){
+  return String(v ?? "")
+    .replace(/[٠-٩]/g, d => String("٠١٢٣٤٥٦٧٨٩".indexOf(d)))
+    .replace(/[۰-۹]/g, d => String("۰۱۲۳۴۵۶۷۸۹".indexOf(d)));
+}
+
+function showMsg(text){
+  const el = $("lookupMsg");
+  el.textContent = text;
+  el.hidden = false;
+}
+
+function hideMsg(){
+  const el = $("lookupMsg");
+  el.textContent = "";
+  el.hidden = true;
+}
+
+function applyTrackTheme(){
+  const isGirls = currentTrack === "girls";
+  document.body.classList.toggle("girls", isGirls);
+  $("trackBoysBtn").classList.toggle("active", !isGirls);
+  $("trackGirlsBtn").classList.toggle("active", isGirls);
+}
+
+
+function renderDivisionSelect(){
+  const sel=$("divisionSelect"); sel.replaceChildren();
+  (divisions.length?divisions:[{id:"",name:"لا توجد فرق متاحة لهذه الكلية بعد"}]).forEach(d=>sel.add(new Option(d.name,d.id)));
+}
+function renderQRCode(student, divName){
+  const holder = $("qrCanvasHolder");
+  holder.replaceChildren();
+  new QRCode(holder, {
+    text: student.code,
+    width: 196,
+    height: 196,
+    colorDark: "#101d36",
+    colorLight: "#ffffff",
+    correctLevel: QRCode.CorrectLevel.H
+  });
+
+  $("resName").textContent = student.name;
+  $("resNid").textContent = student.nationalId;
+  $("resScope").textContent = `${divName} • ${currentTrack === "girls" ? "بنات" : "بنين"}`;
+  $("resSecSer").textContent = `شعبة ${student.section} • مسلسل ${student.serial}`;
+  $("resCode").textContent = student.code;
+  $("resultCard").hidden = false;
+  lastGeneratedStudent = { ...student, divName };
+}
+
+
+$("generateBarcodeBtn").addEventListener("click", async () => {
+  hideMsg(); $("resultCard").hidden=true;
+  const div=divisions.find(d=>d.id===$("divisionSelect").value);
+  if(!div) return showMsg("اختر الفرقة الدراسية أولًا.");
+  const name=$("studentNameInput").value.trim(), nid=normalizeDigits($("studentNationalIdInput").value).replace(/\s+/g,"");
+  if(!name) return showMsg("اكتب الاسم الرباعي أولًا.");
+  if(!/^\d{14}$/.test(nid)) return showMsg("الرقم القومي يجب أن يكون 14 رقمًا.");
+  try{
+    const rows=await q(db.rpc("get_student_card",{p_college_code:COLLEGE_CODE,p_division:div.id,p_track:currentTrack,p_name:name,p_national_id:nid}));
+    const m=rows && rows[0];
+    if(!m) return showMsg("لم يتم العثور على بيانات مطابقة لهذا الاسم والرقم القومي ضمن هذه الفرقة والفئة.");
+    renderQRCode({name:m.full_name,nationalId:m.national_id,section:m.section,serial:m.serial,code:m.code},div.name);
+  }catch(e){ showMsg(errText(e)); }
+});
+$("downloadQrBtn").addEventListener("click", () => {
+  if(!lastGeneratedStudent) return;
+  const canvas = $("qrCanvasHolder").querySelector("canvas");
+  const img = $("qrCanvasHolder").querySelector("img");
+  const dataUrl = canvas ? canvas.toDataURL("image/png") : (img ? img.src : "");
+  if(!dataUrl) return;
+  const a = document.createElement("a");
+  a.href = dataUrl;
+  a.download = `QR_${lastGeneratedStudent.code}.png`;
+  a.click();
+});
+
+$("printQrBtn").addEventListener("click", () => {
+  if(!lastGeneratedStudent) return;
+  window.print();
+});
+
+
+$("trackBoysBtn").addEventListener("click",()=>{currentTrack="students";applyTrackTheme();$("resultCard").hidden=true;});
+$("trackGirlsBtn").addEventListener("click",()=>{currentTrack="girls";applyTrackTheme();$("resultCard").hidden=true;});
+(async function init(){
+  $("collegeBadge").textContent="🏛️ الكلية: "+(COLLEGE_CODE||"—");
+  applyTrackTheme();
+  if(!COLLEGE_CODE){ renderDivisionSelect(); return showMsg("افتح الصفحة من رابط الكلية."); }
+  try{ divisions=await q(db.rpc("public_divisions",{p_college_code:COLLEGE_CODE})); }catch(e){ showMsg(errText(e)); }
+  renderDivisionSelect();
+})();
+
+</script>
+</body>
+</html>

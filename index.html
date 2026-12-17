@@ -2,659 +2,188 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Smart Attendance | لوحة الدكتور</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#0b1530">
+<title>بوابة اعتماد الكليات | الحضور الذكي</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
-
 <style>
-:root {
-  --navy: #0f172a;
-  --navy-light: #1e293b;
-  --navy-accent: #334155;
-  --blue: #2563eb;
-  --blue-hover: #1d4ed8;
-  --blue-soft: #eff6ff;
-  --bg: #f8fafc;
-  --card-bg: #ffffff;
-  --text: #1e293b;
-  --muted: #64748b;
-  --border: #e2e8f0;
-  --radius: 16px;
-  --shadow: 0 10px 30px -5px rgba(15, 23, 42, 0.08), 0 4px 12px -2px rgba(15, 23, 42, 0.04);
-  --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+:root{
+  --ink:#0b1530; --navy:#101d36; --navy2:#1e3052;
+  --blue:#2563eb; --blue2:#1d4ed8; --blueSoft:#eff6ff;
+  --gold:#d6ad55; --gold2:#f4d58d;
+  --bg:#f1f5fb; --card:#fff; --text:#1e293b; --muted:#64748b; --border:#e2e8f0;
+  --green:#059669; --greenSoft:#ecfdf5; --red:#dc2626; --redSoft:#fef2f2;
+  --amber:#d97706; --amberSoft:#fffbeb;
+  --radius:22px; --shadow:0 12px 32px rgba(15,23,42,.08);
 }
+*{box-sizing:border-box;margin:0;padding:0;font-family:'Cairo',sans-serif;-webkit-tap-highlight-color:transparent}
+body{background:linear-gradient(135deg,#f1f5fb,#e4ebf6);color:var(--text);min-height:100vh;padding:20px 14px 44px}
+button,input,select{font:inherit}
+button{touch-action:manipulation;cursor:pointer}
+.wrap{max-width:720px;margin:0 auto;animation:rise .35s ease}
+@keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
 
-*{
-  box-sizing:border-box;
-  margin:0;
-  padding:0;
-  font-family:'Cairo',sans-serif;
-  -webkit-tap-highlight-color: transparent;
+.hero{
+  background:linear-gradient(135deg,var(--ink),var(--navy2));
+  color:#fff;border-radius:26px;padding:26px 22px;margin-bottom:16px;
+  box-shadow:0 16px 38px rgba(15,23,42,.2);position:relative;overflow:hidden;
 }
+.hero::after{
+  content:"";position:absolute;width:220px;height:220px;border-radius:50%;
+  background:radial-gradient(circle,rgba(214,173,85,.32),transparent 70%);
+  top:-70px;left:-60px;
+}
+.hero-inner{position:relative;z-index:1}
+.tag{font-size:11px;font-weight:900;letter-spacing:1.5px;color:var(--gold2);margin-bottom:6px}
+.hero h1{font-size:24px;font-weight:900;margin-bottom:6px}
+.hero p{font-size:12.5px;color:#cbd5e1;line-height:1.85}
 
-body{
-  background:linear-gradient(135deg, #f1f5f9 0%, #e2e8f0 100%);
-  background-attachment: fixed;
-  color:var(--text);
-  min-height:100vh;
-  padding:24px 16px 40px;
+.card{
+  background:var(--card);border:1px solid var(--border);border-radius:var(--radius);
+  padding:20px 18px;box-shadow:var(--shadow);margin-bottom:16px;
 }
+.card h2{font-size:16.5px;font-weight:900;color:var(--navy);margin-bottom:14px}
 
-.container{
-  max-width:850px;
-  margin:auto;
-  animation: fadeIn 0.5s ease-out;
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.field{display:flex;flex-direction:column;gap:6px;margin-bottom:12px}
+.field label{font-size:12px;font-weight:800;color:var(--navy)}
+.field input,.field select{
+  padding:11px 13px;border:1.5px solid var(--border);border-radius:13px;
+  background:#f8fafc;font-size:13px;font-weight:700;color:var(--text);outline:none;
 }
-
-@keyframes fadeIn {
-  from { opacity: 0; transform: translateY(10px); }
-  to { opacity: 1; transform: translateY(0); }
-}
-
-.header{
-  background:linear-gradient(135deg, var(--navy) 0%, var(--navy-light) 100%);
-  color:white;
-  padding:28px 24px;
-  border-radius:20px;
-  margin-bottom:24px;
-  box-shadow: 0 12px 30px rgba(15, 23, 42, 0.15);
-  position: relative;
-  overflow: hidden;
-  border: 1px solid rgba(255, 255, 255, 0.1);
-}
-
-.header::after {
-  content: '';
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  background: radial-gradient(circle at top right, rgba(37, 99, 235, 0.15), transparent 60%);
-  pointer-events: none;
-}
-
-.header .tag{
-  font-size:11px;
-  color:#93c5fd;
-  font-weight:800;
-  letter-spacing: 1px;
-  text-transform: uppercase;
-  margin-bottom: 6px;
-}
-
-.header h1{
-  font-size:26px;
-  font-weight:900;
-  margin:4px 0 8px;
-  letter-spacing: -0.5px;
-}
-
-.header p{
-  font-size:13px;
-  color:#cbd5e1;
-  line-height:1.8;
-  font-weight:500;
-}
-
-.section-title{
-  font-size:19px;
-  font-weight:800;
-  margin:28px 0 14px;
-  color:var(--navy);
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.subjects{
-  display:grid;
-  grid-template-columns:repeat(2,1fr);
-  gap:14px;
-}
-
-.subject{
-  background:var(--card-bg);
-  border:1.5px solid var(--border);
-  border-radius:var(--radius);
-  padding:20px 16px;
-  text-align:right;
-  cursor:pointer;
-  transition:var(--transition);
-  box-shadow:var(--shadow);
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  position: relative;
-  overflow: hidden;
-}
-
-.subject:hover{
-  border-color:var(--blue);
-  transform:translateY(-2px);
-  box-shadow: 0 14px 28px rgba(37, 99, 235, 0.12);
-}
-
-.subject:active{
-  transform:scale(.98);
-}
-
-.subject .number{
-  width:36px;
-  height:36px;
-  border-radius:12px;
-  background:var(--blue-soft);
-  color:var(--blue);
-  display:grid;
-  place-items:center;
-  font-weight:900;
-  font-size:15px;
-  margin-bottom:12px;
-  transition: var(--transition);
-}
-
-.subject:hover .number {
-  background: var(--blue);
-  color: white;
-}
-
-.subject h3{
-  font-size:15px;
-  color:var(--navy);
-  font-weight:800;
-  line-height: 1.5;
-}
-
-.subject p{
-  font-size:11px;
-  color:var(--muted);
-  margin-top:6px;
-  font-weight:600;
-}
-
-.panel{
-  background:var(--card-bg);
-  border:1px solid var(--border);
-  border-radius:var(--radius);
-  padding:22px 20px;
-  margin-top:20px;
-  box-shadow:var(--shadow);
-}
-
-.panel h2{
-  font-size:17px;
-  margin-bottom:8px;
-  color:var(--navy);
-  font-weight:800;
-}
-
-.panel p{
-  font-size:13px;
-  color:var(--muted);
-  line-height:1.8;
-  font-weight:500;
-}
+.field input:focus,.field select:focus{border-color:var(--blue);background:#fff}
 
 .btn{
-  border:0;
-  border-radius:12px;
-  padding:13px 18px;
-  font-size:14px;
-  font-weight:800;
-  cursor:pointer;
-  transition:var(--transition);
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
+  border:0;padding:12px 16px;border-radius:13px;font-size:13px;font-weight:900;
+  display:inline-flex;align-items:center;justify-content:center;gap:7px;transition:.18s;
 }
+.btn:active{transform:scale(.97)}
+.btn-blue{background:linear-gradient(135deg,var(--blue),var(--blue2));color:#fff;box-shadow:0 8px 20px rgba(37,99,235,.25)}
+.btn-gold{background:linear-gradient(135deg,var(--gold),var(--gold2));color:#172033}
+.btn-soft{background:#eef2f7;color:var(--navy)}
 
-.btn:hover {
-  transform: translateY(-1px);
-  box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+.status-box{
+  margin-top:14px;padding:14px;border-radius:15px;border:1px solid var(--border);
+  background:#f8fafc;font-size:12.5px;font-weight:800;line-height:1.9;
 }
+.status-box.approved{background:var(--greenSoft);border-color:#a7f3d0;color:#065f46}
+.status-box.pending{background:var(--amberSoft);border-color:#fde68a;color:#92400e}
+.status-box.rejected{background:var(--redSoft);border-color:#fecaca;color:#991b1b}
+.status-box.err{background:var(--redSoft);border-color:#fecaca;color:#991b1b}
 
-.btn:active {
-  transform: scale(.98);
-}
+.portal-links{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.portal-links a{text-decoration:none}
 
-.blue{
-  background:var(--blue);
-  color:white;
-  box-shadow: 0 4px 14px rgba(37, 99, 235, 0.25);
-}
-
-.blue:hover {
-  background: var(--blue-hover);
-}
-
-.gray{
-  background:#f1f5f9;
-  color:var(--navy-accent);
-  border: 1px solid var(--border);
-}
-
-.gray:hover {
-  background: #e2e8f0;
-}
-
-.full{
-  width:100%;
-  margin-top:14px;
-}
-
-input[type=file]{
-  width:100%;
-  padding:14px;
-  border:2px dashed #cbd5e1;
-  border-radius:12px;
-  margin:14px 0;
-  background: #f8fafc;
-  cursor: pointer;
-  transition: var(--transition);
-}
-
-input[type=file]:hover {
-  border-color: var(--blue);
-  background: var(--blue-soft);
-}
-
-#passwordModal{
-  display:none;
-  position:fixed;
-  inset:0;
-  background:rgba(15, 23, 42, 0.6);
-  backdrop-filter: blur(4px);
-  z-index:100;
-  align-items:center;
-  justify-content:center;
-  padding:20px;
-  animation: fadeIn 0.2s ease-out;
-}
-
-.modal{
-  background:var(--card-bg);
-  width:100%;
-  max-width:400px;
-  border-radius:20px;
-  padding:26px 22px;
-  box-shadow:0 20px 40px rgba(0,0,0,0.2);
-  border: 1px solid var(--border);
-  text-align: center;
-}
-
-.modal h2{
-  font-size:20px;
-  color:var(--navy);
-  margin-bottom:6px;
-  font-weight:900;
-}
-
-.modal p{
-  font-size:13px;
-  color:var(--muted);
-  margin-bottom:18px;
-  line-height: 1.7;
-}
-
-.modal input[type=password],.modal input[type=text]{
-  width:100%;
-  padding:14px;
-  border:1.5px solid var(--border);
-  border-radius:12px;
-  outline:none;
-  font-size:16px;
-  background: #fafafa;
-  text-align: center;
-  transition: var(--transition);
-  margin-bottom: 10px;
-}
-
-.modal input:focus{
-  border-color:var(--blue);
-  background: #ffffff;
-  box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.12);
-}
-
-.error{
-  display:none;
-  color:#dc2626;
-  font-size:12px;
-  font-weight:700;
-  margin: 6px 0 12px;
-  background: #fef2f2;
-  padding: 8px;
-  border-radius: 8px;
-  border: 1px solid #fecaca;
-}
-
-.footer{
-  text-align:center;
-  color:var(--muted);
-  font-size:12px;
-  margin:30px 0 10px;
-  font-weight:600;
-}
-
-#importMessage{
-  font-size:13px;
-  line-height:1.8;
-  margin-top:12px;
-  overflow-wrap:anywhere;
-  font-weight:700;
-  color: #059669;
-}
-
-@media(max-width:500px){
-  .subjects{grid-template-columns: 1fr;}
-}
-
-@media(max-width:380px){
-  body{padding:14px 10px 30px;}
-  .header{padding:20px 16px;}
-  .subjects{gap:10px;}
-  .subject{padding:16px 14px;}
+@media(max-width:580px){
+  .grid-2{grid-template-columns:1fr}
 }
 </style>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 </head>
-
 <body>
-<div class="container">
 
-<header class="header">
-<div class="tag">SMART ATTENDANCE SYSTEM</div>
-<h1>لوحة تحكم الدكتور</h1>
-<p>مرحبًا بك في نظام الحضور الذكي<br>اختر المادة الدراسية لبدء تسجيل حضور الطلاب.</p>
-</header>
+<div class="wrap">
+  <header class="hero">
+    <div class="hero-inner">
+      <div class="tag">SMART ATTENDANCE • COLLEGE APPROVAL PORTAL</div>
+      <h1>بوابة اعتماد الكليات</h1>
+      <p>قدّم طلب اعتماد كليتك أو راجع حالة الطلب واستلم رابط الكلية المفصول فور الاعتماد.</p>
+    </div>
+  </header>
 
-<h2 class="section-title">المواد الدراسية</h2>
+  <div class="card">
+    <h2>📝 تقديم طلب اعتماد كلية جديدة</h2>
+    <div class="grid-2">
+      <div class="field">
+        <label for="reqCollegeName">اسم الكلية / الجهة</label>
+        <input type="text" id="reqCollegeName" placeholder="مثال: كلية علوم الرياضة - جامعة الفيوم">
+      </div>
+      <div class="field">
+        <label for="reqContactName">اسم المسؤول / المنسق</label>
+        <input type="text" id="reqContactName" placeholder="الاسم الثلاثي">
+      </div>
+    </div>
+    <div class="grid-2">
+      <div class="field">
+        <label for="reqPhone">رقم الهاتف / واتساب</label>
+        <input type="text" id="reqPhone" inputmode="tel" placeholder="01xxxxxxxxx">
+      </div>
+      <div class="field">
+        <label for="reqPlan">الباقة المطلوبة</label>
+        <select id="reqPlan">
+          <option value="فصل دراسي كامل">فصل دراسي كامل</option>
+          <option value="عام جامعي كامل">عام جامعي كامل</option>
+          <option value="تجريبي">تجريبي</option>
+        </select>
+      </div>
+    </div>
+    <button type="button" class="btn btn-blue" id="submitOrderBtn">🚀 إرسال طلب الاعتماد</button>
+    <div class="status-box" id="submitResultBox" hidden></div>
+  </div>
 
-<div class="subjects" id="subjectsGrid"></div>
-
-<div class="panel">
-<h2>إدارة بيانات الطلاب</h2>
-<p>يمكنك استيراد بيانات الطلاب من ملف Excel أو CSV. يتم حفظ القائمة في المتصفح لاستخدامها في صفحة الماسح.</p>
-<button class="btn blue full" onclick="openStudentImport()">📥 استيراد بيانات الطلاب</button>
-<div id="importMessage"></div>
-</div>
-
-<div class="panel">
-<h2>معلومات النظام</h2>
-<p>• عدد المواد الدراسية: 9 مواد.</p>
-<p>• عدد الشعب: 16 شعبة.</p>
-<p>• الحد الأقصى للطلاب في الشعبة: 50 طالبًا.</p>
-<p>• يتم فصل سجل الحضور لكل مادة عن المواد الأخرى.</p>
-</div>
-
-<div class="footer">Smart Attendance © 2026 - نظام الحضور الذكي</div>
-</div>
-
-<div id="passwordModal">
-<div class="modal">
-<h2 id="modalTitle">دخول المادة</h2>
-<p>أدخل كلمة مرور المادة للانتقال إلى تسجيل الحضور.</p>
-<input type="password" id="subjectPassword" placeholder="كلمة مرور المادة">
-<div class="error" id="modalError">كلمة المرور غير صحيحة.</div>
-<button class="btn blue full" onclick="verifyPassword()">دخول</button>
-<button class="btn gray full" onclick="closePasswordModal()">إلغاء</button>
-</div>
+  <div class="card">
+    <h2>🔍 متابعة حالة الطلب واستلام الرابط</h2>
+    <div class="grid-2">
+      <div class="field" style="margin-bottom:0">
+        <label for="trackCodeInput">كود الطلب أو كود الكلية</label>
+        <input type="text" id="trackCodeInput" placeholder="مثال: SA-26-XXXX" style="text-transform:uppercase">
+      </div>
+      <div class="field" style="margin-bottom:0;justify-content:flex-end">
+        <label>&nbsp;</label>
+        <button type="button" class="btn btn-gold" id="checkStatusBtn">📡 فحص حالة الطلب</button>
+      </div>
+    </div>
+    <div class="status-box" id="trackResultBox" hidden></div>
+  </div>
 </div>
 
 <script>
 "use strict";
-
-const STUDENTS_KEY = "SmartAttendanceStudentsV1";
-const IMPORT_PASSWORD = "SA2026@Admin";
-
-const subjects = [
- {name:"قضايا مجتمعية",password:"1111"},
- {name:"مبادئ الإدارة الرياضية",password:"2222"},
- {name:"ألعاب القوى (1)",password:"3333"},
- {name:"مدخل وتاريخ التربية الرياضية",password:"4444"},
- {name:"كاراتيه (1)",password:"5555"},
- {name:"كرة القدم (1)",password:"6666"},
- {name:"كرة اليد (1)",password:"7777"},
- {name:"تمرينات (1)",password:"8888"},
- {name:"التشريح للرياضيين",password:"9999"}
-];
-
-let selectedSubject = null;
-
-function renderSubjects(){
- const grid = document.getElementById("subjectsGrid");
- grid.replaceChildren();
-
- subjects.forEach((subject,index)=>{
-  const card = document.createElement("button");
-  card.type = "button";
-  card.className = "subject";
-
-  const number = document.createElement("div");
-  number.className = "number";
-  number.textContent = String(index+1);
-
-  const title = document.createElement("h3");
-  title.textContent = subject.name;
-
-  const hint = document.createElement("p");
-  hint.textContent = "اضغط للدخول إلى المادة";
-
-  card.append(number,title,hint);
-  card.onclick = ()=>openSubject(subject);
-
-  grid.appendChild(card);
- });
+const SB_URL = "https://vcthmupiuzaligianiyq.supabase.co";
+const SB_KEY = "sb_publishable_qYkNFfJ2dgsLaq7s7OoD6A_FsFWqUUX";
+const db = window.supabase.createClient(SB_URL, SB_KEY);
+async function q(p){ const {data,error} = await p; if(error) throw error; return data; }
+function errText(e){
+  const m = String((e && e.message) || e);
+  if(/Invalid login/i.test(m)) return "البريد أو كلمة المرور غير صحيحة.";
+  if(/not confirmed/i.test(m)) return "فعّل الحساب من رسالة البريد أولًا.";
+  if(/already registered/i.test(m)) return "هذا البريد مسجل بالفعل.";
+  if(/foreign key/i.test(m)) return "لا يمكن الحذف: فيه محاضرات أو حضور مسجل عليه.";
+  if(/duplicate key/i.test(m)) return "البيانات دي مسجلة قبل كده (اسم أو رقم مكرر).";
+  if(/Failed to fetch/i.test(m)) return "تعذر الاتصال. راجع الإنترنت وحاول تاني.";
+  return m;
 }
+function esc(v){ return String(v ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
+const COLLEGE_CODE = String(new URLSearchParams(location.search).get("college") || "").trim().toUpperCase();
 
-function openSubject(subject){
- selectedSubject = subject;
- document.getElementById("modalTitle").textContent = subject.name;
- document.getElementById("subjectPassword").value = "";
- document.getElementById("modalError").style.display = "none";
- document.getElementById("passwordModal").style.display = "flex";
-
- setTimeout(()=>{
-  document.getElementById("subjectPassword").focus();
- },100);
-}
-
-function closePasswordModal(){
- document.getElementById("passwordModal").style.display = "none";
- selectedSubject = null;
-}
-
-function verifyPassword(){
-
- if(!selectedSubject) return;
-
- const entered = document
-  .getElementById("subjectPassword")
-  .value.trim();
-
- if(entered === selectedSubject.password){
-
-  const subject = encodeURIComponent(selectedSubject.name);
-
-  window.location.href = "./scanner.html?subject=" + subject;
-
- }else{
-
-  document.getElementById("modalError").style.display = "block";
-
-  document.getElementById("subjectPassword").value = "";
-
-  document.getElementById("subjectPassword").focus();
- }
-}
-
-document.getElementById("subjectPassword").addEventListener("keydown",function(e){
- if(e.key === "Enter") verifyPassword();
-});
-
-document.getElementById("passwordModal").addEventListener("click",function(e){
- if(e.target.id === "passwordModal") closePasswordModal();
-});
-
-/* استيراد بيانات الطلاب */
-
-function openStudentImport(){
-
- const password = prompt("أدخل كلمة مرور إدارة بيانات الطلاب:");
-
- if(password === null) return;
-
- if(password !== IMPORT_PASSWORD){
-  alert("كلمة المرور غير صحيحة.");
-  return;
- }
-
- const fileInput = document.createElement("input");
- fileInput.type = "file";
- fileInput.accept = ".xlsx,.xls,.csv";
-
- fileInput.onchange = async function(){
-
-  const file = fileInput.files[0];
-  if(!file) return;
-
-  if(!window.XLSX){
-   alert("تعذر تحميل مكتبة Excel. تحقق من اتصال الإنترنت.");
-   return;
-  }
-
+const $ = id => document.getElementById(id);
+function showBox(id, cls, html){ const el=$(id); el.className="status-box "+cls; el.innerHTML=html; el.hidden=false; }
+$("submitOrderBtn").addEventListener("click", async () => {
+  const name=$("reqCollegeName").value.trim(), contact=$("reqContactName").value.trim(), phone=$("reqPhone").value.trim();
+  if(name.length<3 || !contact || !phone) return showBox("submitResultBox","err","يرجى استكمال اسم الكلية واسم المسؤول ورقم الهاتف.");
+  const btn=$("submitOrderBtn"); btn.disabled=true;
   try{
-   const workbook = XLSX.read(await file.arrayBuffer(),{
-    type:"array",
-    raw:false,
-    codepage:65001
-   });
-
-   const sheet = workbook.Sheets[workbook.SheetNames[0]];
-   const rows = XLSX.utils.sheet_to_json(sheet,{
-    header:1,
-    defval:"",
-    raw:false
-   });
-
-   if(!rows || rows.length < 2){
-    throw new Error("الملف فارغ أو لا يحتوي على بيانات.");
-   }
-
-   const normalize = value => String(value || "")
-    .trim().toLowerCase()
-    .replace(/[\s_\-ـ]/g,"")
-    .replace(/[أإآ]/g,"ا")
-    .replace(/ى/g,"ي");
-
-   const digits = value => String(value == null ? "" : value)
-    .trim()
-    .replace(/\.0$/,"")
-    .replace(/[٠-٩]/g,d=>String("٠١٢٣٤٥٦٧٨٩".indexOf(d)))
-    .replace(/[۰-۹]/g,d=>String("۰۱۲۳۴۵۶۷۸۹".indexOf(d)));
-
-   const headers = rows[0];
-
-   const findColumn = names =>
-    headers.findIndex(h=>names.map(normalize).includes(normalize(h)));
-
-   const nameIndex = findColumn(["الاسم","الاسم الرباعي","الاسم الرباعى","الاسم الكامل","name","fullname","studentname"]);
-   const nationalIndex = findColumn(["الرقم القومي","الرقم القومى","nationalid","nationalnumber"]);
-   const sectionIndex = findColumn(["الشعبة","رقم الشعبة","section","sectionnumber"]);
-   const serialIndex = findColumn(["المتسلسل","الرقم المسلسل","serial","serialnumber"]);
-
-   if([nameIndex,nationalIndex,sectionIndex,serialIndex].some(x=>x<0)){
-    throw new Error("الأعمدة المطلوبة: الاسم الرباعي، الرقم القومي، الشعبة، المتسلسل.");
-   }
-
-   const students = [];
-   const nationalIds = new Set();
-   const positions = new Set();
-   const errors = [];
-
-   for(let i=1;i<rows.length;i++){
-
-    const row = rows[i];
-    if(!row || row.every(v=>String(v || "").trim()==="")) continue;
-
-    const name = String(row[nameIndex] || "").trim().replace(/\s+/g," ");
-    const nationalId = digits(row[nationalIndex]);
-    const section = Number(digits(row[sectionIndex]));
-    const serial = Number(digits(row[serialIndex]));
-
-    if(!name){
-     errors.push("الصف "+(i+1)+": الاسم فارغ");
-     continue;
-    }
-
-    if(!/^\d{14}$/.test(nationalId)){
-     errors.push("الصف "+(i+1)+": الرقم القومي يجب أن يكون 14 رقمًا");
-     continue;
-    }
-
-    if(!Number.isInteger(section) || section<1 || section>16){
-     errors.push("الصف "+(i+1)+": الشعبة غير صحيحة");
-     continue;
-    }
-
-    if(!Number.isInteger(serial) || serial<1 || serial>50){
-     errors.push("الصف "+(i+1)+": المتسلسل غير صحيح");
-     continue;
-    }
-
-    const position = section+"-"+serial;
-
-    if(nationalIds.has(nationalId)){
-     errors.push("الصف "+(i+1)+": الرقم القومي مكرر");
-     continue;
-    }
-
-    if(positions.has(position)){
-     errors.push("الصف "+(i+1)+": الشعبة والمتسلسل مكرران");
-     continue;
-    }
-
-    nationalIds.add(nationalId);
-    positions.add(position);
-
-    students.push({
-     name,
-     nationalId,
-     section:String(section),
-     serial:String(serial),
-     code:"STU-"+String(section).padStart(2,"0")+"-"+String(serial).padStart(3,"0")
-    });
-   }
-
-   if(errors.length){
-    throw new Error("لم يتم الحفظ. عدد الأخطاء: "+errors.length+"\n"+errors.slice(0,5).join("\n"));
-   }
-
-   if(!students.length){
-    throw new Error("لا توجد سجلات طلاب صالحة.");
-   }
-
-   if(!confirm("تم فحص "+students.length+" طالبًا. سيتم استبدال قائمة الطلاب الحالية. هل تريد المتابعة؟")){
-    return;
-   }
-
-   localStorage.setItem(STUDENTS_KEY,JSON.stringify(students));
-
-   document.getElementById("importMessage").textContent =
-    "تم استيراد "+students.length+" طالب بنجاح.";
-
-   alert("تم استيراد "+students.length+" طالب بنجاح.");
-
-  }catch(error){
-   alert(error.message || "حدث خطأ أثناء استيراد الملف.");
-  }
- };
-
- fileInput.click();
-}
-
-renderSubjects();
+    const code = await q(db.rpc("submit_college_request",{p_name:name,p_contact:contact,p_phone:phone,p_plan:$("reqPlan").value}));
+    $("trackCodeInput").value=code;
+    showBox("submitResultBox","pending",`تم تسجيل طلبك.<br>احفظ كود المتابعة: <strong>${esc(code)}</strong><br>الحالة: <strong>قيد المراجعة</strong>`);
+  }catch(e){ showBox("submitResultBox","err",esc(errText(e))); }
+  finally{ btn.disabled=false; }
+});
+$("checkStatusBtn").addEventListener("click", async () => {
+  const code=$("trackCodeInput").value.trim().toUpperCase();
+  if(!code) return showBox("trackResultBox","err","اكتب كود الطلب أولًا.");
+  try{
+    const rows = await q(db.rpc("track_college_request",{p_code:code}));
+    const f = rows && rows[0];
+    if(!f) return showBox("trackResultBox","err","لم يتم العثور على طلب بهذا الكود.");
+    const c=encodeURIComponent(f.code);
+    if(f.status==="approved") showBox("trackResultBox","approved",`تم اعتماد الكلية: <strong>${esc(f.name)}</strong> (${esc(f.code)})<br>الباقة: <strong>${esc(f.plan)}</strong>
+      <div class="portal-links"><a class="btn btn-blue" href="director.html?college=${c}">🛡️ المدير</a><a class="btn btn-soft" href="doctor.html?college=${c}">👨‍🏫 الدكتور</a><a class="btn btn-soft" href="student.html?college=${c}">🎓 الطالب</a></div>`);
+    else if(f.status==="rejected") showBox("trackResultBox","rejected","الطلب مرفوض حاليًا. تواصل مع الإدارة.");
+    else showBox("trackResultBox","pending",`طلب <strong>${esc(f.name)}</strong> لا يزال قيد المراجعة.`);
+  }catch(e){ showBox("trackResultBox","err",esc(errText(e))); }
+});
 </script>
-
-<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 </body>
 </html>
